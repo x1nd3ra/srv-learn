@@ -57,6 +57,7 @@ Expect your Debian username, `debian-game-test`, and `root`, respectively. The l
 In a **second Windows PowerShell window**, create a dedicated key and copy its public half to the VM. Choose a passphrase when asked. If the key file already exists, skip the generation command and reuse it.
 
 ```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.ssh" | Out-Null
 ssh-keygen -t ed25519 -f "$env:USERPROFILE\.ssh\debian-game-test"
 Get-Content "$env:USERPROFILE\.ssh\debian-game-test.pub" |
   ssh -p 2222 youruser@127.0.0.1 'umask 077; mkdir -p ~/.ssh && tee -a ~/.ssh/authorized_keys >/dev/null'
