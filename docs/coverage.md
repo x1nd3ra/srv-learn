@@ -1,0 +1,35 @@
+# Walkthrough coverage and test status
+
+This page tracks the Debian 13 AzerothCore and Playerbots walkthrough. **Documented** means a procedure is available in the repository. **Observed** means a result was reported from a test run. Record the route and exact revisions when promoting a checkpoint to verified.
+
+## Setup through first play
+
+| Area | Coverage | Evidence or remaining work |
+| --- | --- | --- |
+| Debian and SSH | [VirtualBox install, key login, and sudo](debian/virtualbox.md). The dedicated-host route joins at the SSH checkpoint. | Key login and sudo observed on the VM. A physical Debian install chapter is pending. |
+| MySQL 8.4 | [APT source, administrator access, loopback binding, and binary logging](wow/install.md#2-install-the-build-tools-and-mysql). Use `skip-log-bin` on the standalone route and check for `binary_logging = 0`. | Repository menu and both 8.4 package candidates observed. MySQL accepted the administrator commands. Binary logging was on before the configuration change. Record the post-restart setting and listener checks. |
+| Service account and source | [Dedicated account and private paths, plus the Playerbots fork and module](wow/install.md#3-create-the-service-account-and-get-the-source). | VM confirmed core `be923cbc45c3f1fab657f91d51fda999f6b81cc5` on `Playerbot` and module `63a27bf038a2215dc96d82b6a4b5027d4e8e9273` on `master`. |
+| Build and game data | [CMake build and install](wow/install.md#4-build-and-install-the-programs), followed by [enUS server data](wow/install.md#5-add-the-server-side-game-data). | Build reached its final stages and the data download was underway. Capture the installed binaries, templates, archive version, and successful data load on first boot. |
+| First database import | [Four schemas and scoped grants](wow/install.md#6-create-the-four-databases), live configs, and startup with database updates enabled. | Startup on the migrated host used existing databases. Fresh import on the VM still needs confirmation. Record the first SQL error if one occurs. |
+| First startup | [Auth and world consoles, process ownership, listeners, and Playerbots initialization](wow/install.md#8-start-the-server-and-check-playerbots). | Confirm both processes run as `azerothcore` and Playerbots initializes on the fresh VM. Verify clean shutdown and restart. |
+| Realm and Windows client | [Realm addresses, account creation, client configuration, and login checks](wow/first-play.md). Same-PC VirtualBox NAT and dedicated-host LAN routes are drafted. | Verify same-PC login through character entry first. Test a second Windows PC on the home network separately. Check Windows access to both game ports if realm selection fails. |
+| First bot and first backup | The install starts with random bots disabled and the module enabled. | Document and test adding a bot to the group. Document the `server-lab` checkout and script install, then verify a Full archive on the fresh VM. |
+
+## Follow-up coverage
+
+| Area | Pending work |
+| --- | --- |
+| Backup and restore | Explain Standard vs Full, script installation and updates, archive checks, off-host copies, and restores to the same host or a fresh one. Verify a restore on a disposable VM. Cover raw SQL imports and single-character export separately. |
+| Daily operation and updates | Put start, clean stop, status, and both consoles in one place. Document recording revisions, backing up before updates, updating core and module together, rebuilding, reviewing changed templates, and troubleshooting build failures. A VM snapshot can supplement the backup before an update. |
+| Host and database administration | Document stable LAN addressing and optional headless VM operation. For Windows file or database tools, use the regular Debian login, stage protected exports explicitly, and keep MySQL on loopback with SSH tunneling for GUI access. |
+| Boot-time startup | Optional systemd procedure. Verify service-account ownership, working directories and MySQL readiness, restart behavior, clean shutdown, and console access on Debian. |
+| Game administration and Playerbots | Cover dedicated GM accounts, password changes, console versus in-game command syntax, bot commands and chat scope, spec and gear changes, object interaction, and combat/non-combat strategies. Test login under bot load separately from the first-bot checkpoint. |
+| Optional customization | Document module compatibility, configuration, and rollback before covering extras such as auction house bots, transmog, account-wide mounts, or race/class changes. Keep client addons and macros, the web map, and source-code customization outside first setup. |
+
+## Record failures and fixes
+
+Record the checkpoint, the first relevant error with secrets removed, the expected result, the Debian and MySQL versions when relevant, and the core and module revisions. Also record the smallest change that fixed it and the result when the checkpoint was rerun. Put confirmed recovery steps beside the affected procedure.
+
+The VM test has already clarified three reader-facing points. The MySQL menu can show 8.4 LTS preselected, the MySQL root password prompt accepts a blank value for socket access, and the Git checks read the two source checkouts under `/opt/azerothcore/src`. The `server-lab` checkout is needed later for backup tools. The install chapter now marks safe whole-block pastes separately from steps that require checking each result.
+
+Historical workarounds need matching evidence. The old January 30 InnoDB migration file was unavailable at its cited path in the tested module checkout. Confirm fresh import rather than altering an update file preemptively. The pinned module template already sets `Playerbots.BotActiveAlone = 10`. Investigate current logs and load if authentication stalls before changing that value.
