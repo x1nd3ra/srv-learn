@@ -45,7 +45,7 @@ After verifying the downloaded file, run the following command on its own in the
 sudo dpkg -i "./$mysql_repo_package"
 ~~~
 
-In the menu, use the arrow keys and `Enter` to open the server version entry. Select `mysql-8.4-lts`, return to the main menu, and select **Ok** to save. If the install completes without showing a menu, continue to the APT check below.
+In the **Configuring mysql-apt-config** menu, check the **MySQL Server & Cluster** row. If it already says **Currently selected: mysql-8.4-lts**, use the arrow keys to highlight the **Ok** row in the list and press `Enter` to save. If another series is selected, open **MySQL Server & Cluster** with `Enter`, select `mysql-8.4-lts`, then highlight **Ok** in the main list and press `Enter`. If the install completes without showing a menu, continue to the APT check below.
 
 When you are back at the Debian prompt, refresh APT and check the versions it would install.
 
