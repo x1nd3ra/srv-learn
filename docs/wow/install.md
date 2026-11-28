@@ -35,58 +35,51 @@ sudo apt update
 sudo apt install ca-certificates curl wget gnupg openssl python3 git cmake make gcc g++ clang libssl-dev libbz2-dev libreadline-dev libncurses-dev libboost-all-dev libjemalloc-dev unzip nano tmux
 ~~~
 
-### Choose MySQL 8.4
+### Add the MySQL 8.4 LTS repository
 
-Use Oracle's MySQL APT repository for MySQL 8.4 LTS. APT is Debian's package manager. Choose the repository package filename listed on [MySQL's APT download page](https://dev.mysql.com/downloads/repo/apt/) and substitute it in the variable below.
+APT is Debian’s package manager. Add Oracle’s MySQL 8.4 LTS source for Debian 13 so APT can verify the repository signature and check the packages against its signed records. If you already configured Oracle’s repository on this VM, use the existing source and go to the package candidate checks below.
+
+In the **Debian SSH session**, run these commands separately. The first saves Oracle’s public signing key in your home directory. The second displays its fingerprint, which identifies the key.
 
 ~~~bash
-cd ~
-mysql_repo_package='REPLACE_WITH_MYSQL_APT_CONFIG_FILENAME'
-wget "https://dev.mysql.com/get/$mysql_repo_package"
+wget -O "$HOME/mysql-repo-key.asc" https://repo.mysql.com/RPM-GPG-KEY-mysql-2025
+gpg --show-keys --fingerprint "$HOME/mysql-repo-key.asc"
 ~~~
 
-Get the detached signature for the exact package you downloaded. A detached signature is a separate file that GnuPG uses to verify the package. Save it beside the package in your Debian home directory with `.asc` appended to the package filename. If you download it on Windows, transfer it to Debian before continuing. Import the current MySQL package-signing key and compare its full fingerprint with the one Oracle publishes. [MySQL signature instructions](https://dev.mysql.com/doc/refman/8.4/en/checking-gpg-signature.html)
+Under **MySQL Release Engineering**, expect the fingerprint below. Compare all 40 characters before continuing. If the download fails, the fingerprint differs, or GnuPG reports an expired key, stop and check Oracle’s current key before installing it. [Oracle’s MySQL signing key documentation](https://dev.mysql.com/doc/refman/8.4/en/checking-gpg-signature.html)
 
-From the same Debian SSH session, verify the signature against the package you downloaded.
-
-~~~bash
-gpg --verify "$mysql_repo_package.asc" "$mysql_repo_package"
+~~~text
+BCA4 3417 C3B4 85DD 128E  C6D4 B7B3 B788 A8D3 785C
 ~~~
 
-Continue only if GnuPG reports **Good signature** from the key whose fingerprint you checked. If the signature is missing, invalid, or made with a different key, stop before installing the package.
-
-After verification, run the following command on its own in the **Debian SSH session**. The package installer can open a text menu in that same terminal.
+Run the next two commands separately. They put the verified public key where APT can read it.
 
 ~~~bash
-sudo dpkg -i "./$mysql_repo_package"
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo install -m 0644 "$HOME/mysql-repo-key.asc" /etc/apt/keyrings/mysql.asc
 ~~~
 
-In **Configuring mysql-apt-config**, look at **MySQL Server & Cluster**. If it shows **Currently selected: mysql-8.4-lts**, use the arrow keys to highlight the **Ok** row in the list and press `Enter` to save. If another series is selected, use the troubleshooting note below. If the installer returns to Bash without showing a menu, continue with the same check.
-
-Back at the Debian prompt, run these commands one at a time.
+Still in the **Debian SSH session**, **paste the whole block**. This creates one APT source file for the `mysql-8.4-lts` channel. The `Signed-By` line tells APT which key can authenticate this source. [Debian APT source format](https://manpages.debian.org/trixie/apt/sources.list.5.en.html)
 
 ~~~bash
-sudo apt update
+sudo tee /etc/apt/sources.list.d/mysql-8.4.sources >/dev/null <<'EOF'
+Types: deb
+URIs: https://repo.mysql.com/apt/debian/
+Suites: trixie
+Components: mysql-8.4-lts
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/mysql.asc BCA43417C3B485DD128EC6D4B7B3B788A8D3785C
+EOF
+~~~
+
+Run the first command on its own. Continue to the second only after the update succeeds. The update fetches and authenticates the repository metadata.
+
+~~~bash
+sudo apt-get update --error-on=any
 apt-cache policy mysql-server libmysqlclient-dev
 ~~~
 
-Both **Candidate** versions should start with `8.4.`, and both should come from `trixie/mysql-8.4-lts`. Once they match, continue to **Install MySQL**.
-
-<details>
-<summary>Choose MySQL 8.4 LTS if another series is selected or the candidates are missing</summary>
-
-If the menu has closed, reopen it from the Debian prompt.
-
-~~~bash
-sudo dpkg-reconfigure mysql-apt-config
-~~~
-
-1. Highlight **MySQL Server & Cluster** and press `Enter`.
-2. Select `mysql-8.4-lts` and press `Enter`.
-3. In the main list, highlight the **Ok** row and press `Enter`.
-4. Back at the Debian prompt, repeat the two APT commands above. If either candidate still fails the check, stop before installing MySQL and save the output of both commands.
-
-</details>
+Both **Candidate** versions should start with `8.4.`. Under each candidate’s version table entry, look for `repo.mysql.com` and `trixie/mysql-8.4-lts`. If APT reports a signing error or either candidate differs, stop before installing MySQL and save the output from both commands. [Oracle’s Debian 13 repository](https://repo.mysql.com/apt/debian/dists/trixie/)
 
 ### Install MySQL
 
@@ -403,7 +396,7 @@ Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TC
 
 | Symptom | What to check |
 | --- | --- |
-| APT cannot find MySQL 8.4 or reports a signing error | Check the Oracle repository package, release selection, and output from `sudo apt update`. Resolve the repository error before installing packages. |
+| APT cannot find MySQL 8.4 or reports a signing error | Check the signing key fingerprint and the source fields in **Add the MySQL 8.4 LTS repository**. Save the output of `sudo apt-get update --error-on=any` and `apt-cache policy mysql-server libmysqlclient-dev`. Resolve the repository error before installing packages. |
 | MySQL fails to start after the configuration edit | Run `sudo journalctl -u mysql -n 40 --no-pager` in the Debian SSH session and check the first configuration error. |
 | The compiler is killed | Check free disk space and available RAM. If Debian ran out of memory, retry the build with `--parallel 1` using the same build directory. |
 | The server reports `Access denied` or `Unknown database` | Repeat the TCP login check in step 6. Verify the corresponding database name and all live connection settings. Remove passwords before sharing output. |
