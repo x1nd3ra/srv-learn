@@ -2,7 +2,7 @@
 
 Connect a Wrath of the Lich King 3.3.5a client to your server, create an account, and enter the game world. Start after [both server processes are running](install.md#8-start-the-server-and-check-playerbots). Use a compatible client that you already have on Windows.
 
-**Draft status.** The VirtualBox and dedicated-host routes below still need a login test using this walkthrough. Start with the Windows PC that runs VirtualBox if you followed the VM setup. Leave router port forwarding disabled.
+**Draft status.** The same-PC VirtualBox route reached character selection after both game-port rules were added. Entering the world and testing the dedicated-host route are pending. Start with the Windows PC that runs VirtualBox if you followed the VM setup. Leave router port forwarding disabled.
 
 ## 1. Choose the address players will use
 
