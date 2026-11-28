@@ -16,4 +16,4 @@ Read the [Introduction](docs/introduction.md) to decide whether to host a realm,
 
 The Debian section starts with a Windows-hosted virtual machine. The dedicated-computer route joins it at the SSH and sudo checkpoint. Command blocks identify which machine and account to use. The walkthrough introduces each terminal tool at its first use and shows the expected result before moving on.
 
-Operational scripts and their tests live in [server-lab](https://github.com/x1nd3ra/server-lab). The walkthrough is in development.
+Operational scripts and their tests live in [server-lab](https://github.com/x1nd3ra/server-lab). The walkthrough is in development. See [coverage and test status](docs/coverage.md) for verified checkpoints and pending work.
