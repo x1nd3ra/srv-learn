@@ -25,6 +25,10 @@ Save each password or passphrase in a password manager as you create it. Include
 
 Keep the password manager accessible from Windows while Debian is offline. Keep secrets out of terminal transcripts, screenshots you share, and repository files.
 
+## Optional terminal preparation
+
+If you are new to the command line, skim [Terminal preparation](debian/terminal-prep.md) for Bash, terminal tools, Git, and tmux. Try the examples after you have SSH access. You can also start the walkthrough below and use the reference when you need it.
+
 ## Follow the stages
 
 1. **Create the Debian host.** Follow [Debian in VirtualBox](debian/virtualbox.md). Pause when SSH connects from Windows and `sudo whoami` prints `root`. Key login is optional. A dedicated Debian machine joins the same walkthrough at that checkpoint. A separate physical installation walkthrough is planned.
