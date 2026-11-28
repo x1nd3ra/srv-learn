@@ -29,7 +29,7 @@ The intended endpoint is a working realm with Playerbots. You log in from the Wi
 
 The walkthrough starts with play from the same Windows PC that runs VirtualBox. Play from a second PC on the same home network is planned as a separate test. Public internet hosting is outside the scope.
 
-**Draft status.** The first Windows VM and SSH pass has been reported working. The fresh AzerothCore installation, first login and backup along this route, and second-PC play still need to be exercised. The installation, first-play, backup, and routine operation chapters are in preparation.
+**Draft status.** The first Windows VM and SSH pass has been reported working. The fresh AzerothCore installation, first login and backup along this route, and second-PC play still need to be exercised. The [installation chapter](wow/install.md) is available as a draft. The first-play, backup, and routine operation chapters are in preparation.
 
 ## Before you begin
 
