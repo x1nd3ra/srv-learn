@@ -12,6 +12,19 @@ Keep this page open as an index. Each stage ends at a result you can check befor
 
 A terminal window on Windows can show a Debian prompt. After SSH connects, commands in that session run on Debian. Run `whoami` to check your account and `hostname` to check the machine. Use your regular Debian account for sign-in. When a task needs administrator privileges, the guide marks the command with `sudo`.
 
+## Keep your credentials
+
+Save each password or passphrase in a password manager as you create it. Include the hostname and account name or key filename in the entry so you can identify which prompt it belongs to.
+
+| Suggested label | What to save |
+| --- | --- |
+| Debian login | Debian hostname, username, and password. This is also the password you use when `sudo` asks for one. |
+| Windows SSH key | Debian hostname, the private key's filename on Windows, and its passphrase. Keep a protected backup of the private key itself. |
+| MySQL administrator | Record `sudo mysql` as the access method if you leave the MySQL root password blank. If you set a password, save it under a separate MySQL root entry. |
+| AzerothCore database login | Debian hostname, MySQL username `acore`, and its generated password. |
+
+Keep the password manager accessible from Windows while Debian is offline. Keep secrets out of terminal transcripts, screenshots you share, and repository files.
+
 ## Follow the stages
 
 1. **Create the Debian host.** Follow [Debian in VirtualBox](debian/virtualbox.md). Pause when a second SSH session opens with your key and `sudo whoami` prints `root`. A dedicated Debian machine joins the same walkthrough at that checkpoint. A separate physical installation walkthrough is planned.
