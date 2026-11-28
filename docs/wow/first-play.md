@@ -73,7 +73,35 @@ EXIT;
 
 ## 3. Restart the processes and create a game account
 
-If the VM stayed up, attach to each existing tmux session and run its server command from the Bash prompt inside it. If the VM rebooted, recreate the sessions using the [first startup commands](install.md#8-start-the-server-and-check-playerbots). Start `authserver` first, then `worldserver`. Wait for world initialization before creating an account.
+From the **Debian SSH prompt**, reopen the login console:
+
+~~~bash
+sudo -u azerothcore -H tmux attach -t wow-auth
+~~~
+
+At the **Bash prompt inside `wow-auth`**, start the login server:
+
+~~~bash
+./authserver --config /opt/azerothcore/env/dist/etc/authserver.conf
+~~~
+
+If the login server is already running, skip its start command. Once it is running, press `Ctrl+B`, release it, then press `D` to return to SSH.
+
+From the **Debian SSH prompt**, reopen the world console:
+
+~~~bash
+sudo -u azerothcore -H tmux attach -t wow-world
+~~~
+
+At the **Bash prompt inside `wow-world`**, start the world server:
+
+~~~bash
+./worldserver --config /opt/azerothcore/env/dist/etc/worldserver.conf
+~~~
+
+If the world server is already running, skip its start command. Wait for `World Initialized In` and `PlayerbotWorldThreadProcessor initialized`, then stay in the world console for the next command.
+
+If tmux reports a session is missing, recreate it using the corresponding [first-start commands](install.md#8-start-the-server-and-check-playerbots). If `new-session` reports `duplicate session`, the session already exists. Use `attach` as shown above.
 
 At the **worldserver console**, enter a username and a unique game password in place of the example values. Save them under **WoW game account** with the realm name in your password manager. The game password is separate from the Debian and MySQL passwords. Keep console output containing it private.
 
