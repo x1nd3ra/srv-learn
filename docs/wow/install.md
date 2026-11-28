@@ -183,6 +183,8 @@ Expect both programs and all three templates. Keep the source directory in place
 
 The server uses extracted files for maps, movement, and game definitions. Playerbots needs the English US (`enUS`) spell data on Debian. The language of the Windows game client can differ.
 
+If you installed the build tools from an earlier revision of this guide, install `curl` first with `sudo apt install curl`.
+
 In your **Debian SSH session**, paste this command as a whole. The download runs as the service account and extracts the files directly into the installed server's data directory. Wait until it returns to Bash.
 
 ~~~bash
@@ -288,9 +290,12 @@ If you followed an earlier version of this guide and Python is missing, run `sud
 **Paste the whole block.** It downloads the project's [configuration helper](https://github.com/x1nd3ra/server-lab/blob/01ee2027f97d3bf12ba34582c9deb9d2202065d6/scripts/wow/wow-configure.py) at a fixed revision and runs it only if the download succeeds.
 
 ~~~bash
-wow_config_script=$(mktemp) &&
+(
+  wow_config_script=$(mktemp) || exit 1
+  trap 'rm -f "$wow_config_script"' EXIT
   wget -O "$wow_config_script" https://raw.githubusercontent.com/x1nd3ra/server-lab/01ee2027f97d3bf12ba34582c9deb9d2202065d6/scripts/wow/wow-configure.py &&
   sudo -u azerothcore -H python3 - < "$wow_config_script"
+)
 ~~~
 
 If `sudo` asks first, use your Debian login password. At `AzerothCore database password:`, use your terminal’s paste action to enter the generated password you tested in step 6. The terminal keeps it hidden. Press `Enter` to continue.
