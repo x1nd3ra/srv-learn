@@ -68,7 +68,7 @@ sudo mysql -e 'SELECT VERSION();'
 
 Expect `active` and a server version starting with `8.4.`. If MySQL asks for a root password because you set one, save it under **MySQL root** in your password manager. Add `-p` to the MySQL administrator commands and enter that password at the prompt. [MySQL APT installation manual](https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html)
 
-Keep MySQL on Debian's loopback address, which is reachable from Debian itself. Open the MySQL option file as your regular user with `sudo`. At the end, add the following section. In Nano, save with `Ctrl+O`, confirm the filename with `Enter`, then exit with `Ctrl+X`.
+Keep MySQL on Debian's loopback address, which is reachable from Debian itself. This standalone setup disables binary logging with `skip-log-bin` to limit disk growth during imports and play. Binary logs record database changes for replication and point-in-time recovery. With logging disabled, the backup workflow restores to the time of a saved backup. Keep binary logging enabled if you use replication or rely on point-in-time recovery. [MySQL binary logging options](https://dev.mysql.com/doc/refman/8.4/en/replication-options-binary-log.html) Open the MySQL option file as your regular user with `sudo`. At the end, add the following section. In Nano, save with `Ctrl+O`, confirm the filename with `Enter`, then exit with `Ctrl+X`.
 
 ~~~bash
 sudo nano /etc/mysql/my.cnf
@@ -78,6 +78,7 @@ sudo nano /etc/mysql/my.cnf
 [mysqld]
 bind-address = 127.0.0.1
 mysqlx-bind-address = 127.0.0.1
+skip-log-bin
 ~~~
 
 **Warning** Restarting MySQL disconnects its clients. Complete this step before starting the game server.
@@ -86,9 +87,10 @@ mysqlx-bind-address = 127.0.0.1
 sudo systemctl restart mysql
 systemctl is-active mysql
 sudo ss -ltnp '( sport = :3306 or sport = :33060 )'
+sudo mysql -e 'SELECT @@GLOBAL.log_bin AS binary_logging;'
 ~~~
 
-Expect `active` and `127.0.0.1:3306`. If MySQL's optional X Protocol port `33060` is present, it should also use loopback. Stop here if either MySQL port listens on all interfaces or the service fails to start.
+Expect `active`, `127.0.0.1:3306`, and `binary_logging` equal to `0` for the standalone setup. If MySQL's optional X Protocol port `33060` is present, it should also use loopback. Stop here if either MySQL port listens on all interfaces or the service fails to start.
 
 ## 3. Create the service account and get the source
 
