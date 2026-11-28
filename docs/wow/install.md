@@ -8,7 +8,7 @@ Before you start, open your Wrath of the Lich King client on Windows and check t
 
 ## 1. Check the Debian host
 
-Start from the [SSH and sudo checkpoint](../debian/virtualbox.md#4-set-up-key-login). The same Debian commands apply to a VM and a dedicated machine. Use a fresh 64-bit Intel or AMD Debian 13 installation with internet access and room for the source, build, game data, and databases. If the host already runs AzerothCore or has MySQL or MariaDB data you want to keep, use a separate test VM for this walkthrough.
+Start from the [SSH and sudo checkpoint](../debian/virtualbox.md#3-connect-from-windows). The same Debian commands apply to a VM and a dedicated machine. Use a fresh 64-bit Intel or AMD Debian 13 installation with internet access and room for the source, build, game data, and databases. If the host already runs AzerothCore or has MySQL or MariaDB data you want to keep, use a separate test VM for this walkthrough.
 
 Run the Bash commands in your **Debian SSH session** as your regular Debian user. `sudo` gives an individual command administrator privileges. `sudo -u azerothcore -H` runs a command as the service account and uses that account's home directory. Follow the separate labels for the MySQL prompt and tmux consoles.
 
