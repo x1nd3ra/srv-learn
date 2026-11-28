@@ -1,8 +1,8 @@
 # Install AzerothCore and Playerbots on Debian 13
 
-Build the Wrath of the Lich King server, prepare its databases, and start both server programs. This chapter ends when `authserver` and `worldserver` are running as the dedicated `azerothcore` account and the world console reports that Playerbots initialized.
+By the end of this chapter, your Debian machine will be running a Wrath of the Lich King realm. One program handles logins. The other runs the world you will enter from Windows in the next chapter.
 
-**Draft status.** The maintainer built and started the server under this service account layout on a dedicated Debian 13 machine with existing databases. This fresh database setup and the full chapter on a clean Debian VM still need a test run.
+The longest wait is the build in step 4. Once it finishes, you can take a break before downloading the game data. The maintainer followed this route on a fresh Debian 13 VM through first login and adding a party bot.
 
 ## 1. Check the Debian host
 
@@ -33,6 +33,8 @@ sudo apt update
 sudo apt install ca-certificates wget gnupg openssl python3 git cmake make gcc g++ clang libssl-dev libbz2-dev libreadline-dev libncurses-dev libboost-all-dev libjemalloc-dev unzip nano tmux
 ~~~
 
+### Choose MySQL 8.4
+
 Use Oracle's MySQL APT repository for MySQL 8.4 LTS. APT is Debian's package manager. Choose the repository package filename listed on [MySQL's APT download page](https://dev.mysql.com/downloads/repo/apt/) and substitute it in the variable below. Check its authenticity using [MySQL's package signature instructions](https://dev.mysql.com/doc/refman/8.4/en/checking-gpg-signature.html) before installing it.
 
 ~~~bash
@@ -58,21 +60,36 @@ apt-cache policy mysql-server libmysqlclient-dev
 
 Confirm that both candidates are version `8.4` and come from `trixie/mysql-8.4-lts`. If either candidate is missing or comes from another release series, run `sudo dpkg-reconfigure mysql-apt-config`, select `mysql-8.4-lts`, and repeat the APT check.
 
-When the **Configuring mysql-community-server** screen asks for the root password, leave the field blank and press `Enter`. If asked to repeat it, leave that field blank too. This enables local socket authentication. Debian's root user can then open the MySQL administrator prompt with `sudo mysql`. Record that access method under **MySQL administrator** in your password manager. MySQL root is a database administrator account, separate from the Debian login.
+### Install MySQL
+
+Run this command on its own. It opens the password screen during installation.
 
 ~~~bash
 sudo apt install mysql-server libmysqlclient-dev
+~~~
+
+When the **Configuring mysql-community-server** screen asks for the root password, leave the field blank and press `Enter`. If asked to repeat it, leave that field blank too. This enables local socket authentication. Debian's root user can then open the MySQL administrator prompt with `sudo mysql`. Record that access method under **MySQL administrator** in your password manager. MySQL root is a database administrator account, separate from the Debian login.
+
+Once the installer returns to Bash, check the service and version. **Paste the whole block.**
+
+~~~bash
 systemctl is-active mysql
 sudo mysql -e 'SELECT VERSION();'
 ~~~
 
 Expect `active` and a server version starting with `8.4.`. If MySQL asks for a root password because you set one, save it under **MySQL root** in your password manager. Add `-p` to the MySQL administrator commands and enter that password at the prompt. [MySQL APT installation manual](https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html)
 
-Keep MySQL on Debian's loopback address, which is reachable from Debian itself. This standalone setup disables binary logging with `skip-log-bin` to limit disk growth during imports and play. Binary logs record database changes for replication and point-in-time recovery. With logging disabled, the backup workflow restores to the time of a saved backup. Keep binary logging enabled if you use replication or rely on point-in-time recovery. [MySQL binary logging options](https://dev.mysql.com/doc/refman/8.4/en/replication-options-binary-log.html) Open the MySQL option file as your regular user with `sudo`. At the end, add the following section. In Nano, save with `Ctrl+O`, confirm the filename with `Enter`, then exit with `Ctrl+X`.
+### Keep the database local and limit log growth
+
+Keep MySQL on Debian's loopback address, which is reachable from Debian itself. This standalone setup disables binary logging with `skip-log-bin` to limit disk growth during imports and play. Binary logs record database changes for replication and point-in-time recovery. With logging disabled, the backup workflow restores to the time of a saved backup. Keep binary logging enabled if you use replication or rely on point-in-time recovery. [MySQL binary logging options](https://dev.mysql.com/doc/refman/8.4/en/replication-options-binary-log.html)
+
+Open the MySQL option file as your regular user with `sudo`. 
 
 ~~~bash
 sudo nano /etc/mysql/my.cnf
 ~~~
+
+In Nano, go to the bottom and paste these four lines together.
 
 ~~~ini
 [mysqld]
@@ -80,6 +97,8 @@ bind-address = 127.0.0.1
 mysqlx-bind-address = 127.0.0.1
 skip-log-bin
 ~~~
+
+Save with `Ctrl+O`, press `Enter` to confirm the filename, then exit with `Ctrl+X`.
 
 **Warning** Restarting MySQL disconnects its clients. Complete this step before starting the game server.
 
@@ -242,11 +261,13 @@ Expect the four `acore_` databases in the list. MySQL also shows system database
 
 ## 7. Set the server configuration
 
-Run this in the **Debian SSH session**, before starting the game server. It creates the three live configuration files from their installed templates. If you already copied the files or edited them, it keeps the other settings and replaces the database connections, game data path, and initial bot population settings.
+You will use the password from step 6 once more. One command writes it into all three configuration files. It also starts the realm with zero random bots. You can still invite a bot to your party on demand.
+
+Run the command in the **Debian SSH session**, before starting the game server. It creates the three live configuration files from their installed templates. If you already copied the files or edited them, it keeps the other settings and replaces the database connections, game data path, and initial bot population settings.
 
 If you followed an earlier version of this guide and Python is missing, run `sudo apt install python3` first.
 
-**Paste the whole block**, including the final `PY`. If `sudo` asks first, use your Debian login password. When you see `AzerothCore database password:`, enter the generated password you tested in step 6. You can right-click to paste it if your terminal supports that. The password stays hidden. Press `Enter` to continue.
+**Paste the whole block**, including the final `PY`. You do not need to edit any lines inside it. If `sudo` asks first, use your Debian login password. When you see `AzerothCore database password:`, enter the generated password you tested in step 6. You can right-click to paste it if your terminal supports that. The password stays hidden. Press `Enter` to continue.
 
 ~~~bash
 sudo -u azerothcore -H python3 - <<'PY'
@@ -362,7 +383,7 @@ AC> PlayerbotWorldThreadProcessor initialized
 
 The time will vary. The second line confirms that Playerbots started. If the console returns to Bash before you see these messages, save the first error before trying again.
 
-Press `Ctrl+B`, release it, then press `D` to return to SSH and leave the world running. Run the checks below to see whether both programs are still running and ready for connections.
+Press `Ctrl+B`, release it, then press `D` to return to SSH and leave the world running. Check that both programs are running and ready for connections. **Paste the whole block.**
 
 ~~~bash
 sudo -u azerothcore -H tmux list-sessions
