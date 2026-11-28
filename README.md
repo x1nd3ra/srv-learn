@@ -2,11 +2,13 @@
 
 Guides for setting up a Debian game server on a home network. The first walkthrough covers a native AzerothCore installation with Playerbots for World of Warcraft 3.3.5a. It assumes a Windows PC and no prior terminal experience.
 
-## Planned reading order
+Read the [Introduction](docs/introduction.md) to decide whether to host a realm, then open [Start here](docs/start-here.md) for the setup checkpoints.
+
+## Reading order
 
 | Section | What it covers | Result |
 | --- | --- | --- |
-| Start here | What runs on Windows, what runs on Debian, and what you need before starting. | Choose a virtual machine or a dedicated computer. |
+| [Start here](docs/start-here.md) | What runs on Windows, what runs on Debian, and what you need before starting. | Choose a virtual machine or a dedicated computer. |
 | [Set up Debian in VirtualBox](docs/debian/virtualbox.md) | Install Debian, open PowerShell, connect over SSH, and use your own administrator account. | Open a second SSH session and confirm that `sudo` works. |
 | Install AzerothCore and Playerbots | Create the service account and directories, install dependencies, build the server, prepare MySQL, and configure the realm. | Start the authentication and world processes as the `azerothcore` user and confirm Playerbots initialized. |
 | Play and make a first backup | Connect the game client, enter the realm, shut down cleanly, and check a Full backup. | Verify an archive containing all four databases and the server configuration. |
