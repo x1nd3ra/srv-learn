@@ -109,14 +109,23 @@ sudo -u azerothcore -H git clone --branch Playerbot https://github.com/mod-playe
 sudo -u azerothcore -H git clone --branch master https://github.com/mod-playerbots/mod-playerbots.git /opt/azerothcore/src/modules/mod-playerbots
 ~~~
 
-The commands below show the checked-out branches and exact revisions. Expect `Playerbot` and `master`, respectively. Save both revision lines with any test results. The branches can change between installs. [Playerbots installation guide](https://github.com/mod-playerbots/mod-playerbots/wiki/Installation-Guide)
+Check the two source checkouts in your **Debian SSH session**. Run each line separately. These checks use the source under `/opt/azerothcore/src` and work without a `server-lab` checkout.
+
+Check the core. Expect `Playerbot` on the first line and the exact Git revision on the second.
 
 ~~~bash
 sudo -u azerothcore -H git -C /opt/azerothcore/src branch --show-current
 sudo -u azerothcore -H git -C /opt/azerothcore/src rev-parse HEAD
+~~~
+
+Check the module. Expect `master` on the first line and the module revision on the second.
+
+~~~bash
 sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-playerbots branch --show-current
 sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-playerbots rev-parse HEAD
 ~~~
+
+Save both revision lines with any test results. Branch contents can change between installs. If Git reports a missing directory under `/opt/azerothcore/src`, return to the corresponding clone command above and check its output. [Playerbots installation guide](https://github.com/mod-playerbots/mod-playerbots/wiki/Installation-Guide)
 
 ## 4. Build and install the programs
 
