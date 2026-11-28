@@ -1,6 +1,6 @@
 # Install Debian in VirtualBox on Windows
 
-This draft takes you from a blank VM to a key-based SSH login from the Windows PC running VirtualBox. The procedure still needs a complete test on Windows.
+This draft takes you from a blank VM to a key-based SSH login from the Windows PC running VirtualBox. A first pass on Windows reached the Debian SSH prompt. A repeat run and second-PC gameplay test are pending.
 
 ## 1. Create the VM
 
@@ -76,3 +76,7 @@ The copy can ask for your Debian password. The final login may ask for the Windo
 For a household where other PCs need to join, the planned route is a **bridged adapter** on the active Windows network interface, preferably wired Ethernet. This puts Debian on the home network with its own LAN address. The WoW clients and the realm configuration use that address. Test from a second PC on the same home network. The two default game ports are TCP 3724 and 8085. Keep MySQL local to Debian and leave router port forwarding disabled. This branch still needs a second-PC test, especially on Wi-Fi.
 
 See the [VirtualBox networking manual](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html) and [AzerothCore networking guide](https://www.azerothcore.org/wiki/networking).
+
+## Next step
+
+Return to [Start here](../start-here.md#follow-the-stages) after the second SSH session and sudo check. The AzerothCore installation chapter starts from that same Debian checkpoint for both a VM and a dedicated machine.
