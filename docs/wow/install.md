@@ -37,7 +37,7 @@ sudo apt install ca-certificates curl wget gnupg openssl python3 git cmake make 
 
 ### Choose MySQL 8.4
 
-Use Oracle's MySQL APT repository for MySQL 8.4 LTS. APT is Debian's package manager. Choose the repository package filename listed on [MySQL's APT download page](https://dev.mysql.com/downloads/repo/apt/) and substitute it in the variable below. Check its authenticity using [MySQL's package signature instructions](https://dev.mysql.com/doc/refman/8.4/en/checking-gpg-signature.html) before installing it.
+Use Oracle's MySQL APT repository for MySQL 8.4 LTS. APT is Debian's package manager. Choose the repository package filename listed on [MySQL's APT download page](https://dev.mysql.com/downloads/repo/apt/) and substitute it in the variable below.
 
 ~~~bash
 cd ~
@@ -45,7 +45,17 @@ mysql_repo_package='REPLACE_WITH_MYSQL_APT_CONFIG_FILENAME'
 wget "https://dev.mysql.com/get/$mysql_repo_package"
 ~~~
 
-After verifying the downloaded file, run the following command on its own in the **Debian SSH session**. The package installer can open a text menu in that same terminal.
+On the MySQL download page, download the **Signature** for the same package. Save it alongside the package in your Debian home directory as `$mysql_repo_package.asc` (the package filename with `.asc` appended). Import the current MySQL package-signing key and compare its full fingerprint with the one Oracle publishes. [MySQL signature instructions](https://dev.mysql.com/doc/refman/8.4/en/checking-gpg-signature.html)
+
+From the same Debian SSH session, verify the signature against the package you downloaded.
+
+~~~bash
+gpg --verify "$mysql_repo_package.asc" "$mysql_repo_package"
+~~~
+
+Continue only if GnuPG reports **Good signature** from the key whose fingerprint you checked. If the signature is missing, invalid, or made with a different key, stop before installing the package.
+
+After verification, run the following command on its own in the **Debian SSH session**. The package installer can open a text menu in that same terminal.
 
 ~~~bash
 sudo dpkg -i "./$mysql_repo_package"
@@ -157,23 +167,14 @@ sudo -u azerothcore -H git clone --branch Playerbot https://github.com/mod-playe
 sudo -u azerothcore -H git clone --branch master https://github.com/mod-playerbots/mod-playerbots.git /opt/azerothcore/src/modules/mod-playerbots
 ~~~
 
-Check the two source checkouts in your **Debian SSH session**. These checks use the source under `/opt/azerothcore/src` and work without a `server-lab` checkout.
-
-Check the core. Expect `Playerbot` on the first line and the exact Git revision on the second. **Paste the whole block.**
+Check the branches in your **Debian SSH session**. **Paste the whole block.** Expect `Playerbot` followed by `master`.
 
 ~~~bash
 sudo -u azerothcore -H git -C /opt/azerothcore/src branch --show-current
-sudo -u azerothcore -H git -C /opt/azerothcore/src rev-parse HEAD
-~~~
-
-Check the module. Expect `master` on the first line and the module revision on the second. **Paste the whole block.**
-
-~~~bash
 sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-playerbots branch --show-current
-sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-playerbots rev-parse HEAD
 ~~~
 
-Save both revision lines with any test results. Branch contents can change between installs. If Git reports a missing directory under `/opt/azerothcore/src`, return to the corresponding clone command above and check its output. [Playerbots installation guide](https://github.com/mod-playerbots/mod-playerbots/wiki/Installation-Guide)
+If Git reports a missing directory, check the output of the corresponding clone command above. [Playerbots installation guide](https://github.com/mod-playerbots/mod-playerbots/wiki/Installation-Guide)
 
 ## 4. Build and install the programs
 
@@ -281,6 +282,15 @@ CREATE DATABASE acore_characters DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_u
 CREATE DATABASE acore_world DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE acore_playerbots DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ~~~
+
+<details>
+<summary>Resume after a database already exists</summary>
+
+At `mysql>`, run `SHOW DATABASES;`. On the fresh host you have been setting up, compare the four `acore_` names in the table above with the output. Run only the CREATE statements for names that are missing. If you are unsure where an existing database came from, stop and check before using it.
+
+If you already created the `acore` login in this walkthrough, keep the password you saved, skip CREATE USER, and run the four grants again. Then test the login below.
+
+</details>
 
 ### Create the login and grant access
 
@@ -398,6 +408,15 @@ Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TC
 | The server reports missing or incompatible data files | Check the four data directories and the configured `DataDir`. Compare the data release with the core revision. |
 | A Playerbots table is missing or the module does not initialize | Check the module appeared during CMake configuration, the live module configuration exists, and database updates are enabled. Save the first SQL error and the two source revisions before attempting manual imports. |
 | A tmux session exists but its process is missing | Attach to the session and read the console. The shell stays open when the server process exits. |
+
+### Record the source revisions when reporting a build failure
+
+In your Debian SSH session, paste both lines. Include the two revisions with the first build error.
+
+~~~bash
+sudo -u azerothcore -H git -C /opt/azerothcore/src rev-parse HEAD
+sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-playerbots rev-parse HEAD
+~~~
 
 ## Next step
 
