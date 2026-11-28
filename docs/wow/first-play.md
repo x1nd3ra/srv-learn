@@ -11,7 +11,7 @@ Connect a Wrath of the Lich King 3.3.5a client to your server, create an account
 | VirtualBox NAT, with the game on the same Windows PC | `127.0.0.1`, the Windows loopback address. Add the two VirtualBox forwarding rules below. |
 | Dedicated Debian host on your home network | The Debian host's LAN IPv4 address. In the **Debian SSH session**, run `ip -br -4 address` and read the address on the LAN interface without its `/prefix`. Use a DHCP reservation on your router if the address changes between boots. |
 
-For the VirtualBox route, open the VM's **Network** settings in VirtualBox Manager on Windows. Open **Port Forwarding** for the existing NAT adapter. Keep the SSH rule and add these two rules. If VirtualBox requires the VM to be powered off to edit its settings, first stop both game processes as described in step 2, then shut down Debian. Boot it and reconnect over SSH after saving the rules.
+For the VirtualBox route, open the VM's **Network** settings in VirtualBox Manager on Windows. Open **Port Forwarding** for the existing NAT adapter. Keep the SSH rule. If either game rule is missing, use the green **+** to add it. Click **OK** in the rules window, then **OK** again in the VM settings. If VirtualBox requires the VM to be powered off to edit its settings, first stop both game processes as described in step 2, then shut down Debian. Boot it and reconnect over SSH after saving the rules.
 
 | Name | Protocol | Host IP | Host port | Guest IP | Guest port |
 | --- | --- | --- | --- | --- | --- |
@@ -112,6 +112,15 @@ account create YOUR_GAME_USERNAME YOUR_GAME_PASSWORD
 Check that the console confirms account creation. A regular account is enough to play. If you later need administrative commands, use a dedicated GM account. [AzerothCore account commands](https://www.azerothcore.org/wiki/creating-accounts)
 
 ## 4. Point the Windows client at the server
+
+With both server programs running, check the two game ports from **Windows PowerShell**. For a dedicated host, replace `127.0.0.1` with its LAN address. You can paste both lines together.
+
+~~~powershell
+Test-NetConnection 127.0.0.1 -Port 3724
+Test-NetConnection 127.0.0.1 -Port 8085
+~~~
+
+Both results should show `TcpTestSucceeded : True`. If a check fails on the VM, look for the matching rule in step 1. A working SSH connection checks only the SSH rule.
 
 Close the game first. In **Windows File Explorer**, open the game folder and find `realmlist.wtf` under `Data` and the client locale folder, such as `Data\enUS`. Keep a copy of the original file. Edit the existing file in Notepad and replace its contents with the following line for VirtualBox. For a dedicated Debian host, use its LAN address in place of `127.0.0.1`.
 
