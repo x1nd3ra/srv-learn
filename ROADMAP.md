@@ -50,6 +50,8 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 
 The assistant takes the first pass through each batch, checks commands and published instructions, and brings the maintainer only the decisions and live tests that need their input. Consolidate review notes so the maintainer can read one stable revision per batch.
 
+Work independently within the approved batch. Ask one focused question when a decision changes scope or is costly to reverse. At handoff, summarize the result, consequential decisions, checks performed, and remaining uncertainty. Recommend the next batch, mention alternatives when they matter, and wait for the maintainer’s choice.
+
 Assume a reader has never used a terminal. Explain the immediate goal before the command, define unfamiliar terms where they first matter, and show what success looks like before introducing another task. Keep technical detail and give readers time to absorb it.
 
 Whenever the full procedure changes, review the corresponding quick-guide commands in the same change. Check prerequisites, command order, paste boundaries, prompts, and success checks against the full procedure.
