@@ -230,11 +230,13 @@ GRANT ALL PRIVILEGES ON acore_playerbots.* TO 'acore'@'127.0.0.1';
 EXIT;
 ~~~
 
-Back in **Bash**, test the same TCP connection the game server will use. Enter the generated password at the prompt. The terminal displays no characters while you type it.
+Back at the **Debian Bash prompt**, run this command to test the login the game server will use.
 
 ~~~bash
 mysql --host=127.0.0.1 --port=3306 --user=acore --password -e 'SHOW DATABASES;'
 ~~~
+
+Wait for `Enter password:`. Copy the generated password saved under **AzerothCore database login**. If your terminal supports right-click paste, right-click in the terminal to paste it. If right-click opens a menu, choose **Paste**. The terminal displays no characters while you type or paste the password. Press `Enter` once to submit it.
 
 Expect the four `acore_` databases in the list. MySQL also shows system databases such as `information_schema`. Continue once the server login works.
 
