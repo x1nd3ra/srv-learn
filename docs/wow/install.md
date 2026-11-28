@@ -54,7 +54,9 @@ sudo apt update
 apt-cache policy mysql-server libmysqlclient-dev
 ~~~
 
-Confirm that both candidates are version `8.4` and come from `trixie/mysql-8.4-lts`. If either candidate is missing or comes from another release series, run `sudo dpkg-reconfigure mysql-apt-config`, select `mysql-8.4-lts`, and repeat the APT check. During the server installation, leave the MySQL root password blank to use local socket authentication. This lets Debian's root user open the MySQL administrator prompt with `sudo mysql`. MySQL root is a database administrator account.
+Confirm that both candidates are version `8.4` and come from `trixie/mysql-8.4-lts`. If either candidate is missing or comes from another release series, run `sudo dpkg-reconfigure mysql-apt-config`, select `mysql-8.4-lts`, and repeat the APT check.
+
+When the **Configuring mysql-community-server** screen asks for the root password, leave the field blank and press `Enter`. If asked to repeat it, leave that field blank too. This enables local socket authentication. Debian's root user can then open the MySQL administrator prompt with `sudo mysql`. Record that access method under **MySQL administrator** in your password manager. MySQL root is a database administrator account, separate from the Debian login.
 
 ~~~bash
 sudo apt install mysql-server libmysqlclient-dev
@@ -62,7 +64,7 @@ systemctl is-active mysql
 sudo mysql -e 'SELECT VERSION();'
 ~~~
 
-Expect `active` and a server version starting with `8.4.`. If MySQL asks for a root password because you set one, add `-p` to the MySQL administrator commands and enter that password at the prompt. [MySQL APT installation manual](https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html)
+Expect `active` and a server version starting with `8.4.`. If MySQL asks for a root password because you set one, save it under **MySQL root** in your password manager. Add `-p` to the MySQL administrator commands and enter that password at the prompt. [MySQL APT installation manual](https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html)
 
 Keep MySQL on Debian's loopback address, which is reachable from Debian itself. Open the MySQL option file as your regular user with `sudo`. At the end, add the following section. In Nano, save with `Ctrl+O`, confirm the filename with `Enter`, then exit with `Ctrl+X`.
 
@@ -170,7 +172,7 @@ The MySQL user `acore` is the login used by the server programs. It needs permis
 | `acore_world` | Quests, creatures, and other world data |
 | `acore_playerbots` | Playerbots data |
 
-Generate a database password in the **Debian SSH session**. Save the result in your password manager. The command prints a string of hexadecimal characters, which fits in both the SQL statement and server settings below.
+Generate a database password in the **Debian SSH session**. Save the result under **AzerothCore database login** in your password manager, with the Debian hostname and MySQL username `acore`. The command prints a string of hexadecimal characters, which fits in both the SQL statement and server settings below.
 
 ~~~bash
 openssl rand -hex 24
