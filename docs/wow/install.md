@@ -351,9 +351,18 @@ At the **Bash prompt inside `wow-world`**, start the world server.
 ./worldserver --config /opt/azerothcore/env/dist/etc/worldserver.conf
 ~~~
 
-The first run populates empty databases and applies SQL updates. If asked to populate one of the four databases you just created, check its name before confirming. Leave the console open while it imports data and loads the world. Look for `World Initialized In` and `Playerbots World Thread Processor initialized`. A return to Bash means the server exited. Save the first fatal error before retrying.
+On the first start, the server fills the empty databases and loads the world. If it asks to populate a database, check that it is one of the four you created in step 6, then confirm.
 
-Detach with `Ctrl+B`, then `D`. In the **Debian SSH session**, check both running processes and the listening ports.
+Wait for the world to finish loading. On the test VM, the console showed:
+
+~~~text
+WORLD: World Initialized In 1 Minutes 15 Seconds
+AC> PlayerbotWorldThreadProcessor initialized
+~~~
+
+The time will vary. The second line confirms that Playerbots started. If the console returns to Bash before you see these messages, save the first error before trying again.
+
+Press `Ctrl+B`, release it, then press `D` to return to SSH and leave the world running. Run the checks below to see whether both programs are still running and ready for connections.
 
 ~~~bash
 sudo -u azerothcore -H tmux list-sessions
