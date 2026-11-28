@@ -1,6 +1,6 @@
 # Install Debian in VirtualBox on Windows
 
-This draft takes you from a blank VM to a key-based SSH login from the Windows PC running VirtualBox. A first pass on Windows reached the Debian SSH prompt. A repeat run and second-PC gameplay test are pending.
+This draft takes you from a blank VM to a working SSH login from the Windows PC running VirtualBox. A first pass on Windows reached the Debian SSH prompt. A repeat run and second-PC gameplay test are pending.
 
 ## 1. Create the VM
 
@@ -77,7 +77,11 @@ sudo whoami
 
 Expect your Debian username, `debian-game-test`, and `root`, respectively. The last result confirms that sudo elevated that one command.
 
-## 4. Set up key login
+If `sudo whoami` prints `root`, the Debian setup is complete. Continue to the [AzerothCore installation](../wow/install.md), or set up key login below.
+
+## 4. Optional: Set up key login
+
+SSH keys let you sign in using a private key stored on Windows. If you choose this option, keep your working SSH session open while you test the key.
 
 In a **second Windows PowerShell window**, create a dedicated key and copy its public half to the VM. Choose a passphrase when asked. Save it under **Windows SSH key** with the private key filename and Debian hostname. If the key file already exists, skip the generation command and reuse it.
 
@@ -104,4 +108,4 @@ See the [VirtualBox networking manual](https://docs.oracle.com/en/virtualization
 
 ## Next step
 
-Return to [Start here](../start-here.md#follow-the-stages) after the second SSH session and sudo check. The AzerothCore installation chapter starts from that same Debian checkpoint for both a VM and a dedicated machine.
+Return to [Start here](../start-here.md#follow-the-stages) after confirming SSH and sudo. The AzerothCore installation chapter starts from that same Debian checkpoint for both a VM and a dedicated machine.
