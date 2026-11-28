@@ -8,7 +8,30 @@ Download [VirtualBox for Windows hosts](https://www.virtualbox.org/wiki/Download
 
 In VirtualBox Manager, create a VM called `debian-game-test`. Select the Debian ISO and disable unattended installation so you can follow the Debian installer. On a Windows host with 40 GiB of RAM, use 4 virtual CPUs, 8 GiB of RAM, and a new dynamically allocated 80 GiB virtual disk as starting settings for this test. The virtual disk grows as the guest writes data. It still needs enough free space on Windows.
 
-Keep Adapter 1 attached to **NAT**. Open **Port Forwarding** for that adapter. Use the green **+** to add all three rules below. Click **OK** in the rules window, then **OK** again to save the VM settings.
+### Hardware settings for the next clean-VM test
+
+Set these with the VM powered off. The values below are the proposed baseline for a 64-bit Debian game server. The next clean install will verify the full set together.
+
+| Setting | Value | When to change it |
+| --- | --- | --- |
+| System → Motherboard → Chipset | PIIX3 | Use another chipset only for a specific guest requirement. |
+| System → Motherboard → I/O APIC | Enabled | Keep it enabled for this multi-CPU guest. |
+| System → Motherboard → EFI | Disabled | Enable before installation if testing UEFI. Keep the installed VM's boot mode. |
+| System → Motherboard → Boot Order | Optical and Hard Disk enabled | Eject the ISO after installation. |
+| System → Processor | 4 CPUs, 100% execution cap | Use fewer CPUs on a smaller host. Leave capacity for Windows. |
+| System → Processor → PAE/NX | Enabled | Keep NX available to the guest. |
+| System → Processor → Nested VT-x/AMD-V | Disabled | Enable only if Debian itself will run virtual machines. |
+| System → Acceleration → Paravirtualization | Default | Let VirtualBox choose for the Linux guest. |
+| System → Acceleration → Nested Paging | Enabled if available | Leave the setting as shown if the host makes it unavailable. |
+| Display → Graphics Controller | VMSVGA, 3D acceleration disabled | The Debian server uses a text console after installation. |
+
+[VirtualBox settings reference](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html)
+
+### Network
+
+Bridged networking is the planned route for LAN play. Select the connected Windows Ethernet or Wi-Fi adapter and keep the MAC shown in VirtualBox. On the router, reserve the VM's LAN IP using the guest identity shown in its DHCP lease list. The MAC identifies the VM. The DHCP reservation keeps the IP stable. Check the address after a cold boot and verify access from a second PC before relying on this route. The [roadmap](../../ROADMAP.md#1-revise-the-virtualbox-setup) tracks the test.
+
+For the tested same-PC path, keep Adapter 1 attached to **NAT**. Open **Port Forwarding** for that adapter. Use the green **+** to add all three rules below. Click **OK** in the rules window, then **OK** again to save the VM settings.
 
 | Name | Protocol | Host IP | Host port | Guest IP | Guest port |
 | --- | --- | --- | --- | --- | --- |
