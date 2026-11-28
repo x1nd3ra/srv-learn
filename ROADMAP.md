@@ -9,6 +9,7 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 - [ ] Restore useful server-learn introductions to terminal basics, terminal tools, Git, and tmux. Adapt paths and examples to the current setup. Offer them before installation as optional preparation, with essential instructions repeated briefly where used.
 - [ ] Label optional commands, settings, modules, and addons where the choice appears. Explain who benefits and where readers continue if they skip it.
 - [ ] Before release, remove test-only settings and procedures from the walkthrough. Move test evidence to coverage. Replace the forced zero random Playerbots setting with optional, tested recommendations for different host capacities and play styles.
+- [ ] End each walkthrough stage with a safe stopping point. State what should be complete, whether anything needs to stay running, and exactly where to resume.
 
 ## 1. Revise the VirtualBox setup
 
@@ -46,5 +47,7 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 - [ ] Reconcile the coverage page with each test run. Produce the video walkthrough after the written route is stable.
 
 ## Review cadence
+
+Whenever the full procedure changes, review the corresponding quick-guide commands in the same change. Check prerequisites, command order, paste boundaries, prompts, and success checks against the full procedure.
 
 Finish a batch by recording the route, versions, expected result, observed result, and the smallest confirmed fix for each failure. Review instructions in reading order before publishing. For each proposed change, identify the exact place the reader gets stuck and the result that would show the change helped.
