@@ -10,6 +10,8 @@ Start from the [SSH and sudo checkpoint](../debian/virtualbox.md#4-set-up-key-lo
 
 Run the Bash commands in your **Debian SSH session** as your regular Debian user. `sudo` gives an individual command administrator privileges. `sudo -u azerothcore -H` runs a command as the service account and uses that account's home directory. Follow the separate labels for the MySQL prompt and tmux consoles.
 
+**Copying commands.** Run multi-command blocks one command at a time unless the step says **Paste the whole block**. Wait for the prompt to return and stop if a command fails. A Bash command spread over lines ending in a backslash is one command. Paste those lines together. Configuration blocks show what to edit in a file.
+
 ~~~bash
 sudo whoami
 cat /etc/os-release
@@ -109,16 +111,16 @@ sudo -u azerothcore -H git clone --branch Playerbot https://github.com/mod-playe
 sudo -u azerothcore -H git clone --branch master https://github.com/mod-playerbots/mod-playerbots.git /opt/azerothcore/src/modules/mod-playerbots
 ~~~
 
-Check the two source checkouts in your **Debian SSH session**. Run each line separately. These checks use the source under `/opt/azerothcore/src` and work without a `server-lab` checkout.
+Check the two source checkouts in your **Debian SSH session**. These checks use the source under `/opt/azerothcore/src` and work without a `server-lab` checkout.
 
-Check the core. Expect `Playerbot` on the first line and the exact Git revision on the second.
+Check the core. Expect `Playerbot` on the first line and the exact Git revision on the second. **Paste the whole block.**
 
 ~~~bash
 sudo -u azerothcore -H git -C /opt/azerothcore/src branch --show-current
 sudo -u azerothcore -H git -C /opt/azerothcore/src rev-parse HEAD
 ~~~
 
-Check the module. Expect `master` on the first line and the module revision on the second.
+Check the module. Expect `master` on the first line and the module revision on the second. **Paste the whole block.**
 
 ~~~bash
 sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-playerbots branch --show-current
@@ -129,7 +131,7 @@ Save both revision lines with any test results. Branch contents can change betwe
 
 ## 4. Build and install the programs
 
-The source stays in `src`. CMake puts temporary build files in `build` and installs the finished programs and configuration templates in `env/dist`. Run the following in your **Debian SSH session**. The backslashes continue the CMake command onto the next line.
+The source stays in `src`. CMake puts temporary build files in `build` and installs the finished programs and configuration templates in `env/dist`. Run the following in your **Debian SSH session**. **Paste the whole block.** The backslashes join these lines into one CMake command.
 
 ~~~bash
 sudo -u azerothcore -H cmake -S /opt/azerothcore/src -B /opt/azerothcore/build \
