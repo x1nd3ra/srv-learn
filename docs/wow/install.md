@@ -39,10 +39,17 @@ mysql_repo_package='REPLACE_WITH_MYSQL_APT_CONFIG_FILENAME'
 wget "https://dev.mysql.com/get/$mysql_repo_package"
 ~~~
 
-Install the verified file. In the package menu, select the server release series `mysql-8.4-lts`, then choose **Ok** to save the selection. Refresh APT and inspect the candidates before installing.
+After verifying the downloaded file, run the following command on its own in the **Debian SSH session**. The package installer can open a text menu in that same terminal.
 
 ~~~bash
 sudo dpkg -i "./$mysql_repo_package"
+~~~
+
+In the menu, use the arrow keys and `Enter` to open the server version entry. Select `mysql-8.4-lts`, return to the main menu, and select **Ok** to save. If the install completes and returns to the prompt without showing a menu, open it with `sudo dpkg-reconfigure mysql-apt-config`.
+
+When you are back at the Debian prompt, refresh APT and check the versions it would install.
+
+~~~bash
 sudo apt update
 apt-cache policy mysql-server libmysqlclient-dev
 ~~~
