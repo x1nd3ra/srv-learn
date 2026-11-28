@@ -27,12 +27,12 @@ Keep the password manager accessible from Windows while Debian is offline. Keep 
 
 ## Follow the stages
 
-1. **Create the Debian host.** Follow [Debian in VirtualBox](debian/virtualbox.md). Pause when a second SSH session opens with your key and `sudo whoami` prints `root`. A dedicated Debian machine joins the same walkthrough at that checkpoint. A separate physical installation walkthrough is planned.
+1. **Create the Debian host.** Follow [Debian in VirtualBox](debian/virtualbox.md). Pause when SSH connects from Windows and `sudo whoami` prints `root`. Key login is optional. A dedicated Debian machine joins the same walkthrough at that checkpoint. A separate physical installation walkthrough is planned.
 2. **Install AzerothCore and Playerbots.** Follow the [draft installation chapter](wow/install.md). The fresh VM run reached worldserver startup and Playerbots initialization. From the SSH checkpoint, the Debian steps are shared. You will build the server, prepare the databases and configuration, and start the game processes under the dedicated `azerothcore` account.
 3. **Enter the realm and make a backup.** Follow the [draft first-play chapter](wow/first-play.md) to enter the realm. The backup procedure is in preparation. The checkpoint is entering the world from the game client, then shutting down cleanly and verifying a Full backup. Network setup depends on where the client runs. The maintainer entered the world from the Windows PC running VirtualBox and invited a paladin bot. The fresh-VM Full backup and second-PC LAN tests are pending.
 
 ## If a step goes differently
 
-During the install, pause before confirming any disk write and check the target. Keep your first SSH session open while you test key login in a second window. Long build steps can spend time on one task. If a command reports an error, stop at that step and save the command and the exact output before retrying.
+During the install, pause before confirming any disk write and check the target. If you set up SSH keys, keep your working session open while you test key login in a second window. Long build steps can spend time on one task. If a command reports an error, stop at that step and save the command and the exact output before retrying.
 
 The written stages also serve as the order for the planned video walkthrough. Keep the relevant chapter open while following along so you can copy the commands and check the expected result.
