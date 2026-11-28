@@ -11,7 +11,7 @@ Read the [Introduction](docs/introduction.md) to decide whether to host a realm,
 | [Start here](docs/start-here.md) | What runs on Windows, what runs on Debian, and what you need before starting. | Choose a virtual machine or a dedicated computer. |
 | [Set up Debian in VirtualBox](docs/debian/virtualbox.md) | Install Debian, open PowerShell, connect over SSH, and use your own administrator account. | Open a second SSH session and confirm that `sudo` works. |
 | [Install AzerothCore and Playerbots](docs/wow/install.md) | Create the service account and directories, install dependencies, build the server, prepare MySQL, and configure the realm. | Start the authentication and world processes as the `azerothcore` user and confirm Playerbots initialized. |
-| Play and make a first backup | Connect the game client, enter the realm, shut down cleanly, and check a Full backup. | Verify an archive containing all four databases and the server configuration. |
+| [Enter the realm](docs/wow/first-play.md) and make a first backup | Connect the game client, enter the realm, shut down cleanly, and check a Full backup. | Verify an archive containing all four databases and the server configuration. |
 | Operate and maintain | Start and stop the realm, inspect the console, back up and restore, troubleshoot, and update. | Find the procedure for the task at hand. |
 
 The Debian section starts with a Windows-hosted virtual machine. The dedicated-computer route joins it at the SSH and sudo checkpoint. Command blocks identify which machine and account to use. The walkthrough introduces each terminal tool at its first use and shows the expected result before moving on.
