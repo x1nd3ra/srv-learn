@@ -8,13 +8,15 @@ Download [VirtualBox for Windows hosts](https://www.virtualbox.org/wiki/Download
 
 In VirtualBox Manager, create a VM called `debian-game-test`. Select the Debian ISO and disable unattended installation so you can follow the Debian installer. On a Windows host with 40 GiB of RAM, use 4 virtual CPUs, 8 GiB of RAM, and a new dynamically allocated 80 GiB virtual disk as starting settings for this test. The virtual disk grows as the guest writes data. It still needs enough free space on Windows.
 
-Keep Adapter 1 attached to **NAT**. In that adapter’s **Port Forwarding** settings, add this rule:
+Keep Adapter 1 attached to **NAT**. Open **Port Forwarding** for that adapter. Use the green **+** to add all three rules below. Click **OK** in the rules window, then **OK** again to save the VM settings.
 
 | Name | Protocol | Host IP | Host port | Guest IP | Guest port |
 | --- | --- | --- | --- | --- | --- |
 | SSH | TCP | `127.0.0.1` | `2222` | Leave blank | `22` |
+| WoW Login | TCP | `127.0.0.1` | `3724` | Leave blank | `3724` |
+| WoW World | TCP | `127.0.0.1` | `8085` | Leave blank | `8085` |
 
-Windows connects to its own loopback address, `127.0.0.1`. VirtualBox passes that connection to Debian. This rule is reachable only from the Windows host. See the [VirtualBox networking manual](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html).
+Windows connects to its own loopback address, `127.0.0.1`. VirtualBox passes that connection to Debian. These rules are reachable only from the Windows host. SSH uses the first rule. The game uses the other two after the server starts. See the [VirtualBox networking manual](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html).
 
 ## 2. Install Debian
 
