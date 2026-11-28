@@ -19,7 +19,7 @@ Windows connects to its own loopback address, `127.0.0.1`. VirtualBox passes tha
 ## 2. Install Debian
 
 1. Start the VM and choose **Graphical install**. This is the installer interface. The installed server can run without a desktop.
-2. Set the hostname to `debian-game-test`. Leave the domain blank. Leave the **root password** blank, then create your normal user and give it a password. Debian grants that first user sudo access when the root password is left blank.
+2. Set the hostname to `debian-game-test`. Leave the domain blank. Leave the **root password** blank, then create your normal user and give it a password. Save the hostname, username, and password under **Debian login** in your password manager. Debian grants that first user sudo access when the root password is left blank.
 3. Use **Guided – use entire disk**. Before confirming the write, check that the disk shown matches the new virtual disk you created.
 4. In software selection, clear the desktop and desktop environment entries. Select **SSH server** and **standard system utilities**.
 5. Finish installation and reboot. If the installer reappears, eject the ISO from the VM’s optical drive and reboot.
@@ -54,7 +54,7 @@ Expect your Debian username, `debian-game-test`, and `root`, respectively. The l
 
 ## 4. Set up key login
 
-In a **second Windows PowerShell window**, create a dedicated key and copy its public half to the VM. Choose a passphrase when asked. If the key file already exists, skip the generation command and reuse it.
+In a **second Windows PowerShell window**, create a dedicated key and copy its public half to the VM. Choose a passphrase when asked. Save it under **Windows SSH key** with the private key filename and Debian hostname. If the key file already exists, skip the generation command and reuse it.
 
 ```powershell
 New-Item -ItemType Directory -Force "$env:USERPROFILE\.ssh" | Out-Null
