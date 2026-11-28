@@ -4,6 +4,8 @@ By the end of this chapter, your Debian machine will be running a Wrath of the L
 
 The longest wait is the build in step 4. Once it finishes, you can take a break before downloading the game data. The maintainer followed this route on a fresh Debian 13 VM through first login and adding a party bot.
 
+Before you start, open your Wrath of the Lich King client on Windows and check that the login screen shows version `3.3.5a`. Reaching that screen is enough for now. You will connect the client to your realm after the server is running.
+
 ## 1. Check the Debian host
 
 Start from the [SSH and sudo checkpoint](../debian/virtualbox.md#4-set-up-key-login). The same Debian commands apply to a VM and a dedicated machine. Use a fresh 64-bit Intel or AMD Debian 13 installation with internet access and room for the source, build, game data, and databases. If the host already runs AzerothCore or has MySQL or MariaDB data you want to keep, use a separate test VM for this walkthrough.
@@ -165,14 +167,16 @@ sudo -u azerothcore -H cmake -S /opt/azerothcore/src -B /opt/azerothcore/build \
 
 Look for `Configuring done` and `Generating done`. Check that the module list includes `mod-playerbots` before compiling. The static settings build the scripts and module into the server programs. [AzerothCore Linux build instructions](https://www.azerothcore.org/wiki/linux-core-installation)
 
-Keep the SSH window open for the build. Progress can stay on the same line while Clang compiles a large file. The maintainer's dedicated machine took roughly an hour to an hour and a half per build. Wait for the build to finish successfully before running the install command.
+Once CMake has finished and you have confirmed that it found `mod-playerbots`, **paste the whole block**. Keep the SSH window open. The second command runs automatically when compilation succeeds. On the maintainer's dedicated machine, compilation took roughly an hour to an hour and a half. Progress can stay on one line while Clang compiles a large file.
 
 ~~~bash
-sudo -u azerothcore -H cmake --build /opt/azerothcore/build --parallel 2
+sudo -u azerothcore -H cmake --build /opt/azerothcore/build --parallel 2 &&
+  sudo -u azerothcore -H cmake --install /opt/azerothcore/build
 ~~~
 
+When both commands finish successfully, check the installed programs and templates. **Paste the whole block.**
+
 ~~~bash
-sudo -u azerothcore -H cmake --install /opt/azerothcore/build
 sudo ls -l /opt/azerothcore/env/dist/bin/{authserver,worldserver}
 sudo ls -l /opt/azerothcore/env/dist/etc/{authserver.conf.dist,worldserver.conf.dist,modules/playerbots.conf.dist}
 ~~~
