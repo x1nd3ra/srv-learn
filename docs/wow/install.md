@@ -45,7 +45,7 @@ mysql_repo_package='REPLACE_WITH_MYSQL_APT_CONFIG_FILENAME'
 wget "https://dev.mysql.com/get/$mysql_repo_package"
 ~~~
 
-On the MySQL download page, download the **Signature** for the same package. Save it alongside the package in your Debian home directory as `$mysql_repo_package.asc` (the package filename with `.asc` appended). Import the current MySQL package-signing key and compare its full fingerprint with the one Oracle publishes. [MySQL signature instructions](https://dev.mysql.com/doc/refman/8.4/en/checking-gpg-signature.html)
+Get the detached signature for the exact package you downloaded. A detached signature is a separate file that GnuPG uses to verify the package. Save it beside the package in your Debian home directory with `.asc` appended to the package filename. If you download it on Windows, transfer it to Debian before continuing. Import the current MySQL package-signing key and compare its full fingerprint with the one Oracle publishes. [MySQL signature instructions](https://dev.mysql.com/doc/refman/8.4/en/checking-gpg-signature.html)
 
 From the same Debian SSH session, verify the signature against the package you downloaded.
 
@@ -174,7 +174,7 @@ sudo -u azerothcore -H git -C /opt/azerothcore/src branch --show-current
 sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-playerbots branch --show-current
 ~~~
 
-If Git reports a missing directory, check the output of the corresponding clone command above. [Playerbots installation guide](https://github.com/mod-playerbots/mod-playerbots/wiki/Installation-Guide)
+If Git reports a missing directory, check the output of the corresponding clone command above. Before building, [record the two source revisions](#record-the-source-revisions). The branch names stay the same as their commits advance. [Playerbots installation guide](https://github.com/mod-playerbots/mod-playerbots/wiki/Installation-Guide)
 
 ## 4. Build and install the programs
 
@@ -191,7 +191,7 @@ sudo -u azerothcore -H cmake -S /opt/azerothcore/src -B /opt/azerothcore/build \
 
 Look for `Configuring done` and `Generating done`. Check that the module list includes `mod-playerbots` before compiling. The static settings build the scripts and module into the server programs. [AzerothCore Linux build instructions](https://www.azerothcore.org/wiki/linux-core-installation)
 
-Once CMake has finished and you have confirmed that it found `mod-playerbots`, **paste the whole block**. Keep the SSH window open. The second command runs automatically when compilation succeeds. On the maintainer's dedicated machine, compilation took roughly an hour to an hour and a half. Progress can stay on one line while Clang compiles a large file.
+Once CMake has finished and you have confirmed that it found `mod-playerbots`, **paste the whole block**. Keep the SSH window open. The second command runs automatically when compilation succeeds. The maintainer reported roughly an hour to an hour and a half on the dedicated machine and over two hours on the VM. Allow time for the build before planning the next step. Progress can stay on one line while Clang compiles a large file.
 
 ~~~bash
 sudo -u azerothcore -H cmake --build /opt/azerothcore/build --parallel 2 &&
@@ -206,6 +206,8 @@ sudo ls -l /opt/azerothcore/env/dist/etc/{authserver.conf.dist,worldserver.conf.
 ~~~
 
 Expect both programs and all three templates. Keep the source directory in place. The database updater reads SQL files from the checkout during startup.
+
+**You can pause here.** Once the programs and templates are present, you can exit SSH or shut down Debian. Reconnect and resume at step 5. The build stays on disk.
 
 ## 5. Add the server-side game data
 
@@ -409,9 +411,9 @@ Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TC
 | A Playerbots table is missing or the module does not initialize | Check the module appeared during CMake configuration, the live module configuration exists, and database updates are enabled. Save the first SQL error and the two source revisions before attempting manual imports. |
 | A tmux session exists but its process is missing | Attach to the session and read the console. The shell stays open when the server process exits. |
 
-### Record the source revisions when reporting a build failure
+### Record the source revisions
 
-In your Debian SSH session, paste both lines. Include the two revisions with the first build error.
+In your Debian SSH session, paste both lines. Save both revisions for the test record. If compilation fails, include them with the first build error.
 
 ~~~bash
 sudo -u azerothcore -H git -C /opt/azerothcore/src rev-parse HEAD
