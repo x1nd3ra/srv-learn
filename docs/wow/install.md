@@ -30,7 +30,7 @@ In the **Debian SSH session**, run each command and wait for it to finish. Read 
 
 ~~~bash
 sudo apt update
-sudo apt install ca-certificates wget gnupg openssl git cmake make gcc g++ clang libssl-dev libbz2-dev libreadline-dev libncurses-dev libboost-all-dev libjemalloc-dev unzip nano tmux
+sudo apt install ca-certificates wget gnupg openssl python3 git cmake make gcc g++ clang libssl-dev libbz2-dev libreadline-dev libncurses-dev libboost-all-dev libjemalloc-dev unzip nano tmux
 ~~~
 
 Use Oracle's MySQL APT repository for MySQL 8.4 LTS. APT is Debian's package manager. Choose the repository package filename listed on [MySQL's APT download page](https://dev.mysql.com/downloads/repo/apt/) and substitute it in the variable below. Check its authenticity using [MySQL's package signature instructions](https://dev.mysql.com/doc/refman/8.4/en/checking-gpg-signature.html) before installing it.
@@ -242,55 +242,84 @@ Expect the four `acore_` databases in the list. MySQL also shows system database
 
 ## 7. Set the server configuration
 
-The installed `.conf.dist` files are templates. Copy each to a live `.conf` file. The `--no-clobber` option preserves an existing destination. If a live file already exists, inspect it before changing it.
+Run this in the **Debian SSH session**, before starting the game server. It creates the three live configuration files from their installed templates. If you already copied the files or edited them, it keeps the other settings and replaces the database connections, game data path, and initial bot population settings.
+
+If you followed an earlier version of this guide and Python is missing, run `sudo apt install python3` first.
+
+**Paste the whole block**, including the final `PY`. If `sudo` asks first, use your Debian login password. When you see `AzerothCore database password:`, enter the generated password you tested in step 6. You can right-click to paste it if your terminal supports that. The password stays hidden. Press `Enter` to continue.
 
 ~~~bash
-sudo -u azerothcore -H cp --no-clobber /opt/azerothcore/env/dist/etc/authserver.conf{.dist,}
-sudo -u azerothcore -H cp --no-clobber /opt/azerothcore/env/dist/etc/worldserver.conf{.dist,}
-sudo -u azerothcore -H cp --no-clobber /opt/azerothcore/env/dist/etc/modules/playerbots.conf{.dist,}
-sudo chmod 600 /opt/azerothcore/env/dist/etc/{authserver.conf,worldserver.conf,modules/playerbots.conf}
+sudo -u azerothcore -H python3 - <<'PY'
+import getpass
+import os
+import re
+import tempfile
+import warnings
+from pathlib import Path
+
+warnings.simplefilter("error", getpass.GetPassWarning)
+try:
+    password = getpass.getpass("AzerothCore database password: ")
+except (getpass.GetPassWarning, EOFError):
+    raise SystemExit("Open an interactive Debian SSH session and try again.")
+if not re.fullmatch(r"[0-9a-f]{48}", password):
+    raise SystemExit("Use the 48-character password generated in step 6.")
+
+def connection(database):
+    return f'"127.0.0.1;3306;acore;{password};{database}"'
+
+config_dir = Path("/opt/azerothcore/env/dist/etc")
+settings = {
+    "authserver.conf": {
+        "LoginDatabaseInfo": connection("acore_auth"),
+    },
+    "worldserver.conf": {
+        "LoginDatabaseInfo": connection("acore_auth"),
+        "WorldDatabaseInfo": connection("acore_world"),
+        "CharacterDatabaseInfo": connection("acore_characters"),
+        "DataDir": '"/opt/azerothcore/env/dist/bin"',
+    },
+    "modules/playerbots.conf": {
+        "PlayerbotsDatabaseInfo": connection("acore_playerbots"),
+        "Playerbots.Enabled": "1",
+        "Playerbots.RandomBotAutologin": "0",
+        "Playerbots.MinRandomBots": "0",
+        "Playerbots.MaxRandomBots": "0",
+    },
+}
+
+updates = {}
+for name, values in settings.items():
+    path = config_dir / name
+    source = path if path.exists() else path.with_suffix(".conf.dist")
+    try:
+        content = source.read_text(encoding="utf-8")
+    except OSError as error:
+        raise SystemExit(f"Could not read {source}: {error.strerror}")
+    for key, value in values.items():
+        pattern = rf"^[ \t]*{re.escape(key)}[ \t]*=.*$"
+        content, matches = re.subn(
+            pattern, lambda _: f"{key} = {value}", content, flags=re.MULTILINE
+        )
+        if matches != 1:
+            raise SystemExit(f"{source}: expected one active setting for {key}.")
+    updates[path] = content
+
+with tempfile.TemporaryDirectory(dir=config_dir) as staging:
+    staged = {}
+    for i, (path, content) in enumerate(updates.items()):
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=staging, prefix=f"{i}-", delete=False
+        ) as output:
+            output.write(content)
+        staged[path] = output.name
+    for path, temporary_path in staged.items():
+        os.replace(temporary_path, path)
+        print(f"Configured {path}")
+PY
 ~~~
 
-Open one file at a time under the service account. In Nano, press `Ctrl+W` and search for the setting name. Find the active assignment line, which starts with the setting name, and replace it in place. Save and exit before opening the next file.
-
-- **`authserver.conf`**
-
-  ~~~bash
-  sudo -u azerothcore -H nano /opt/azerothcore/env/dist/etc/authserver.conf
-  ~~~
-
-  ~~~ini
-  LoginDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_auth"
-  ~~~
-
-- **`worldserver.conf`**
-
-  ~~~bash
-  sudo -u azerothcore -H nano /opt/azerothcore/env/dist/etc/worldserver.conf
-  ~~~
-
-  ~~~ini
-  LoginDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_auth"
-  WorldDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_world"
-  CharacterDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_characters"
-  DataDir = "/opt/azerothcore/env/dist/bin"
-  ~~~
-
-- **`modules/playerbots.conf`**
-
-  ~~~bash
-  sudo -u azerothcore -H nano /opt/azerothcore/env/dist/etc/modules/playerbots.conf
-  ~~~
-
-  ~~~ini
-  PlayerbotsDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_playerbots"
-  Playerbots.Enabled = 1
-  Playerbots.RandomBotAutologin = 0
-  Playerbots.MinRandomBots = 0
-  Playerbots.MaxRandomBots = 0
-  ~~~
-
-Use the same generated password in all five connection strings. Each string holds the host, port, user, password, and database in that order. Keep the database update settings at their template defaults for first startup. The Playerbots settings keep the module enabled and start with no random bot population. The connection address for Windows players is handled in the first-play stage.
+Expect three `Configured` lines and a return to the Debian prompt. The command checks every setting before replacing any live file. If a template or setting is missing, stop and check that the build installed the expected templates. The resulting files are private to the service account. Database update settings are kept as they are, and Playerbots starts enabled with random bots disabled.
 
 ## 8. Start the server and check Playerbots
 
