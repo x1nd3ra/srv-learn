@@ -2,20 +2,21 @@
 
 Your server is running. Now you will give the Windows game client its address, create a game account, and invite your first bot.
 
-Start with a compatible Wrath of the Lich King 3.3.5a client on Windows and [both server programs running on Debian](install.md#8-start-the-server-and-check-playerbots). The maintainer tested this walkthrough with the client and VirtualBox on the same PC. The separate-PC LAN route still needs a test.
+Start with a compatible Wrath of the Lich King 3.3.5a client on Windows and [both server programs running on Debian](install.md#8-start-the-server-and-check-playerbots). The maintainer reached the game world and added a party bot with the client and VirtualBox NAT on the same PC. Bridged Wi-Fi has passed SSH from the Windows host. Gameplay using the VM’s LAN address still needs a test.
 
 ## 1. Choose the address players will use
 
 | Setup | Address to use in the client and realm settings |
 | --- | --- |
 | VirtualBox NAT, with the game on the same Windows PC | `127.0.0.1`, the Windows loopback address. Add the two VirtualBox forwarding rules below. |
+| VirtualBox with a bridged adapter | The Debian VM’s LAN IPv4 address. Use the address you connected to over SSH. If it may have changed, run `ip -br -4 address` in the **Debian SSH session** and read the address without its `/prefix`. |
 | Dedicated Debian host on your home network | The Debian host's LAN IPv4 address. In the **Debian SSH session**, run `ip -br -4 address` and read the address on the LAN interface without its `/prefix`. Use a DHCP reservation on your router if the address changes between boots. |
 
-**VirtualBox on the same PC.** On Windows, open the VM’s **Network** settings, then **Port Forwarding** for the NAT adapter. If both game rules below are already present, continue to step 2.
+**VirtualBox NAT only.** On Windows, open the VM’s **Network** settings, then **Port Forwarding** for the NAT adapter. If both game rules below are already present, continue to step 2.
 
 Keep the SSH rule. Use the green **+** to add each missing game rule, then click **OK** in both windows to save. Leave router port forwarding disabled.
 
- If VirtualBox requires the VM to be powered off to edit its settings, first stop both game processes as described in step 2, then shut down Debian. Boot it and reconnect over SSH after saving the rules.
+If VirtualBox requires the VM to be powered off to edit its settings, first stop both game processes as described in step 2, then shut down Debian. Boot it and reconnect over SSH after saving the rules.
 
 | Name | Protocol | Host IP | Host port | Guest IP | Guest port |
 | --- | --- | --- | --- | --- | --- |
@@ -48,7 +49,7 @@ Back in the **Debian SSH session**, attach to `wow-auth`. Press `Ctrl+C` while `
 sudo -u azerothcore -H tmux attach -t wow-auth
 ~~~
 
-Open MySQL from the **Debian SSH session**.
+Open MySQL from the **Debian SSH session**. If you set a MySQL root password during installation, add `-p` and enter it when prompted.
 
 ~~~bash
 sudo mysql
@@ -60,7 +61,7 @@ At the **`mysql>` prompt**, run this read-only query. Check that the fresh insta
 SELECT id, name, address, localAddress, localSubnetMask, port FROM acore_auth.realmlist;
 ~~~
 
-For VirtualBox on the same PC, use the following statement as written. For a dedicated Debian host, replace **both** instances of `127.0.0.1` with its LAN IPv4 address. You can keep the default realm name or replace `Home Realm` with a name using letters, numbers, and spaces. Setting both address fields to the same value makes both address choices point to the reachable endpoint for these single-network setups. [AzerothCore realm table](https://www.azerothcore.org/wiki/realmlist)
+For VirtualBox NAT, use the following statement as written. For a bridged VM or a dedicated Debian host, replace **both** instances of `127.0.0.1` with the Debian LAN IPv4 address from step 1. You can keep the default realm name or replace `Home Realm` with a name using letters, numbers, and spaces. Setting both address fields to the same value makes both address choices point to the reachable endpoint for these single-network setups. [AzerothCore realm table](https://www.azerothcore.org/wiki/realmlist)
 
 ~~~sql
 UPDATE acore_auth.realmlist
@@ -111,6 +112,8 @@ If tmux reports a session is missing, recreate it using the corresponding [first
 
 ### Create your game account
 
+If you already created an account, keep using it and go to step 4.
+
 At the **worldserver console**, enter a username and a unique game password in place of the example values. Save them under **WoW game account** with the realm name in your password manager. The game password is separate from the Debian and MySQL passwords. Keep console output containing it private.
 
 ~~~text
@@ -121,16 +124,16 @@ Check that the console confirms account creation. A regular account is enough to
 
 ## 4. Point the Windows client at the server
 
-With both server programs running, check the two game ports from **Windows PowerShell**. For a dedicated host, replace `127.0.0.1` with its LAN address. You can paste both lines together.
+With both server programs running, check the two game ports from **Windows PowerShell**. For a bridged VM or a dedicated Debian host, replace `127.0.0.1` in both commands with the Debian LAN address from step 1. You can paste both lines together.
 
 ~~~powershell
 Test-NetConnection 127.0.0.1 -Port 3724
 Test-NetConnection 127.0.0.1 -Port 8085
 ~~~
 
-Both results should show `TcpTestSucceeded : True`. If a check fails on the VM, look for the matching rule in step 1. A working SSH connection checks only the SSH rule.
+Both results should show `TcpTestSucceeded : True`. If a check fails, confirm that the matching server process is listening on Debian. For a NAT VM, also check the matching forwarding rule in step 1. The SSH connection tests a separate port.
 
-Close the game first. In **Windows File Explorer**, open the game folder and find `realmlist.wtf` under `Data` and the client locale folder, such as `Data\enUS`. Keep a copy of the original file. Edit the existing file in Notepad and replace its contents with the following line for VirtualBox. For a dedicated Debian host, use its LAN address in place of `127.0.0.1`.
+Close the game first. In **Windows File Explorer**, open the game folder and find `realmlist.wtf` under `Data` and the client locale folder, such as `Data\enUS`. Keep a copy of the original file. Edit the existing file in Notepad and replace its contents with the following line for VirtualBox NAT. For a bridged VM or a dedicated Debian host, use the Debian LAN address in place of `127.0.0.1`.
 
 ~~~text
 set realmlist 127.0.0.1
@@ -140,7 +143,7 @@ Save the file. Turn on filename extensions in File Explorer and check that the n
 
 Open `Wow.exe` and log in with the username and password saved under **WoW game account**. Choose your realm, click **Create New Character**, and create a character. Select that character and click **Enter World**.
 
- Reaching the realm list verifies the login path. Entering the world verifies the second connection.
+Reaching the realm list verifies the login path. Entering the world verifies the second connection.
 
 ## 5. Invite your first bot
 
@@ -156,11 +159,13 @@ Look for a message that the bot joined your party and a second portrait beside y
 
 | Symptom | What to check |
 | --- | --- |
-| The client cannot reach login | On Windows, run `Test-NetConnection 127.0.0.1 -Port 3724` in PowerShell, using the Debian LAN address for a dedicated host. Check `TcpTestSucceeded`, the login process, and the matching VM rule. |
+| The client cannot reach login | On Windows, run `Test-NetConnection 127.0.0.1 -Port 3724` in PowerShell, using the Debian LAN address for a bridged VM or a dedicated host. Check `TcpTestSucceeded` and the login process. For NAT, also check the matching forwarding rule. |
 | Login works but selecting the realm fails | Repeat the PowerShell check with port `8085`. Check the world console and both addresses in the realm row. |
 | The client reports a wrong version | Check for client version `3.3.5a` and confirm you launched the executable from the folder you edited. |
 | The client rejects the credentials | Check that the world console confirmed account creation and use the credentials labeled **WoW game account**. |
 
 ## Next step
+
+Log out of the game before shutting down the server. To leave it running, detach from tmux. To stop it cleanly, follow the world and auth shutdown steps in [step 2](#2-set-the-realm-address). To start the same realm again, use [step 3](#3-restart-the-processes-and-create-a-game-account) and sign in with your existing game account.
 
 Return to [Start here](../start-here.md#follow-the-stages). The next checkpoint is a verified Full backup. The fresh-VM backup walkthrough is still pending.
