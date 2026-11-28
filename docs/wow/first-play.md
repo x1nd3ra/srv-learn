@@ -1,8 +1,8 @@
 # Connect the Windows client and enter the realm
 
-Connect a Wrath of the Lich King 3.3.5a client to your server, create an account, and enter the game world. Start after [both server processes are running](install.md#8-start-the-server-and-check-playerbots). Use a compatible client that you already have on Windows.
+Your server is running. Now you will give the Windows game client its address, create a game account, and invite your first bot.
 
-**Draft status.** The same-PC VirtualBox route reached character selection after both game-port rules were added. Entering the world and testing the dedicated-host route are pending. Start with the Windows PC that runs VirtualBox if you followed the VM setup. Leave router port forwarding disabled.
+Start with a compatible Wrath of the Lich King 3.3.5a client on Windows and [both server programs running on Debian](install.md#8-start-the-server-and-check-playerbots). The maintainer tested this walkthrough with the client and VirtualBox on the same PC. The separate-PC LAN route still needs a test.
 
 ## 1. Choose the address players will use
 
@@ -11,7 +11,11 @@ Connect a Wrath of the Lich King 3.3.5a client to your server, create an account
 | VirtualBox NAT, with the game on the same Windows PC | `127.0.0.1`, the Windows loopback address. Add the two VirtualBox forwarding rules below. |
 | Dedicated Debian host on your home network | The Debian host's LAN IPv4 address. In the **Debian SSH session**, run `ip -br -4 address` and read the address on the LAN interface without its `/prefix`. Use a DHCP reservation on your router if the address changes between boots. |
 
-For the VirtualBox route, open the VM's **Network** settings in VirtualBox Manager on Windows. Open **Port Forwarding** for the existing NAT adapter. Keep the SSH rule. If either game rule is missing, use the green **+** to add it. Click **OK** in the rules window, then **OK** again in the VM settings. If VirtualBox requires the VM to be powered off to edit its settings, first stop both game processes as described in step 2, then shut down Debian. Boot it and reconnect over SSH after saving the rules.
+**VirtualBox on the same PC.** On Windows, open the VM’s **Network** settings, then **Port Forwarding** for the NAT adapter. If both game rules below are already present, continue to step 2.
+
+Keep the SSH rule. Use the green **+** to add each missing game rule, then click **OK** in both windows to save. Leave router port forwarding disabled.
+
+ If VirtualBox requires the VM to be powered off to edit its settings, first stop both game processes as described in step 2, then shut down Debian. Boot it and reconnect over SSH after saving the rules.
 
 | Name | Protocol | Host IP | Host port | Guest IP | Guest port |
 | --- | --- | --- | --- | --- | --- |
@@ -73,7 +77,9 @@ EXIT;
 
 ## 3. Restart the processes and create a game account
 
-From the **Debian SSH prompt**, reopen the login console:
+Stopping a program in step 2 leaves its tmux session open. You can return to the same shell to start it again. If you rebooted Debian, the sessions are gone. In that case, follow the [first-start commands](install.md#8-start-the-server-and-check-playerbots) for both programs, then return here to create your account.
+
+From the **Debian SSH prompt**, reopen the login console.
 
 ~~~bash
 sudo -u azerothcore -H tmux attach -t wow-auth
@@ -103,6 +109,8 @@ If the world server is already running, skip its start command. Wait for `World 
 
 If tmux reports a session is missing, recreate it using the corresponding [first-start commands](install.md#8-start-the-server-and-check-playerbots). If `new-session` reports `duplicate session`, the session already exists. Use `attach` as shown above.
 
+### Create your game account
+
 At the **worldserver console**, enter a username and a unique game password in place of the example values. Save them under **WoW game account** with the realm name in your password manager. The game password is separate from the Debian and MySQL passwords. Keep console output containing it private.
 
 ~~~text
@@ -128,7 +136,21 @@ Close the game first. In **Windows File Explorer**, open the game folder and fin
 set realmlist 127.0.0.1
 ~~~
 
-Save the file as `realmlist.wtf`. With filename extensions visible in File Explorer, check that the name still ends in `.wtf`. Open `Wow.exe`, log in with the game account, and select the realm name you set. Create a character and enter the world. Reaching the realm list verifies the login path. Entering the world verifies the second connection.
+Save the file. Turn on filename extensions in File Explorer and check that the name is `realmlist.wtf`. If Notepad added `.txt`, remove that ending.
+
+Open `Wow.exe` and log in with the username and password saved under **WoW game account**. Choose your realm, click **Create New Character**, and create a character. Select that character and click **Enter World**.
+
+ Reaching the realm list verifies the login path. Entering the world verifies the second connection.
+
+## 5. Invite your first bot
+
+Once you can move your character, open the in-game chat with `Enter`. Type the following command, including the leading dot, and press `Enter` again.
+
+~~~text
+.playerbots bot addclass paladin
+~~~
+
+Look for a message that the bot joined your party and a second portrait beside yours. The VM test reached this point in Shadowglen. The login message `The server is configured with 0 bots` is expected here. Step 7 of the installation turns off the automatic random-bot population. Adding a party member by class still works.
 
 ## If login fails
 
@@ -141,4 +163,4 @@ Save the file as `realmlist.wtf`. With filename extensions visible in File Explo
 
 ## Next step
 
-Return to [Start here](../start-here.md#follow-the-stages). The backup procedure and the first in-game bot test are pending.
+Return to [Start here](../start-here.md#follow-the-stages). The next checkpoint is a verified Full backup. The fresh-VM backup walkthrough is still pending.
