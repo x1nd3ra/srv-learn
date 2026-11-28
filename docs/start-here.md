@@ -15,7 +15,7 @@ A terminal window on Windows can show a Debian prompt. After SSH connects, comma
 ## Follow the stages
 
 1. **Create the Debian host.** Follow [Debian in VirtualBox](debian/virtualbox.md). Pause when a second SSH session opens with your key and `sudo whoami` prints `root`. A dedicated Debian machine joins the same walkthrough at that checkpoint. A separate physical installation walkthrough is planned.
-2. **Install AzerothCore and Playerbots.** This chapter is in preparation. From the SSH checkpoint, the Debian steps are shared. You will build the server, prepare the databases and configuration, and start the game processes under the dedicated `azerothcore` account.
+2. **Install AzerothCore and Playerbots.** Follow the [draft installation chapter](wow/install.md). A clean Debian VM run is pending. From the SSH checkpoint, the Debian steps are shared. You will build the server, prepare the databases and configuration, and start the game processes under the dedicated `azerothcore` account.
 3. **Enter the realm and make a backup.** This chapter is in preparation. The checkpoint is entering the world from the game client, then shutting down cleanly and verifying a Full backup. Network setup depends on where the client runs. Same-PC play comes first, with a second-PC LAN test planned separately.
 
 ## If a step goes differently
