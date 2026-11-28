@@ -1,0 +1,107 @@
+# Connect the Windows client and enter the realm
+
+Connect a Wrath of the Lich King 3.3.5a client to your server, create an account, and enter the game world. Start after [both server processes are running](install.md#8-start-the-server-and-check-playerbots). Use a compatible client that you already have on Windows.
+
+**Draft status.** The VirtualBox and dedicated-host routes below still need a login test using this walkthrough. Start with the Windows PC that runs VirtualBox if you followed the VM setup. Leave router port forwarding disabled.
+
+## 1. Choose the address players will use
+
+| Setup | Address to use in the client and realm settings |
+| --- | --- |
+| VirtualBox NAT, with the game on the same Windows PC | `127.0.0.1`, the Windows loopback address. Add the two VirtualBox forwarding rules below. |
+| Dedicated Debian host on your home network | The Debian host's LAN IPv4 address. In the **Debian SSH session**, run `ip -br -4 address` and read the address on the LAN interface without its `/prefix`. Use a DHCP reservation on your router if the address changes between boots. |
+
+For the VirtualBox route, open the VM's **Network** settings in VirtualBox Manager on Windows. Open **Port Forwarding** for the existing NAT adapter. Keep the SSH rule and add these two rules. If VirtualBox requires the VM to be powered off to edit its settings, first stop both game processes as described in step 2, then shut down Debian. Boot it and reconnect over SSH after saving the rules.
+
+| Name | Protocol | Host IP | Host port | Guest IP | Guest port |
+| --- | --- | --- | --- | --- | --- |
+| WoW login | TCP | `127.0.0.1` | `3724` | Leave blank | `3724` |
+| WoW world | TCP | `127.0.0.1` | `8085` | Leave blank | `8085` |
+
+The first port reaches the login server. The second reaches the world server after you select a realm. Both rules are limited to the Windows host. A second PC needs a separate LAN configuration. [VirtualBox NAT port forwarding](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html)
+
+## 2. Set the realm address
+
+The login server sends the player a realm address from the `acore_auth.realmlist` table. Set it to the address Windows can reach.
+
+**Warning** Stopping the game processes disconnects players. Finish any session before stopping them.
+
+If the processes are still running, attach to `wow-world` from the **Debian SSH session**.
+
+~~~bash
+sudo -u azerothcore -H tmux attach -t wow-world
+~~~
+
+At the **worldserver console**, enter the following. Wait for the Bash prompt to return. Detach with `Ctrl+B`, then `D`.
+
+~~~text
+server shutdown 0
+~~~
+
+Back in the **Debian SSH session**, attach to `wow-auth`. Press `Ctrl+C` while `authserver` is running, wait for the Bash prompt, then detach with `Ctrl+B`, then `D`.
+
+~~~bash
+sudo -u azerothcore -H tmux attach -t wow-auth
+~~~
+
+Open MySQL from the **Debian SSH session**.
+
+~~~bash
+sudo mysql
+~~~
+
+At the **`mysql>` prompt**, run this read-only query. Check that the fresh installation has a single realm with ID `1`. If the result differs, stop and identify the correct row before changing settings.
+
+~~~sql
+SELECT id, name, address, localAddress, localSubnetMask, port FROM acore_auth.realmlist;
+~~~
+
+For VirtualBox on the same PC, use the following statement as written. For a dedicated Debian host, replace **both** instances of `127.0.0.1` with its LAN IPv4 address. You can keep the default realm name or replace `Home Realm` with a name using letters, numbers, and spaces. Setting both address fields to the same value makes both address choices point to the reachable endpoint for these single-network setups. [AzerothCore realm table](https://www.azerothcore.org/wiki/realmlist)
+
+~~~sql
+UPDATE acore_auth.realmlist
+SET name = 'Home Realm', address = '127.0.0.1', localAddress = '127.0.0.1'
+WHERE id = 1;
+~~~
+
+Run each statement separately. Confirm that both addresses and the realm name match your choices and the port is `8085` before exiting.
+
+~~~sql
+SELECT id, name, address, localAddress, port FROM acore_auth.realmlist WHERE id = 1;
+EXIT;
+~~~
+
+## 3. Restart the processes and create a game account
+
+If the VM stayed up, attach to each existing tmux session and run its server command from the Bash prompt inside it. If the VM rebooted, recreate the sessions using the [first startup commands](install.md#8-start-the-server-and-check-playerbots). Start `authserver` first, then `worldserver`. Wait for world initialization before creating an account.
+
+At the **worldserver console**, enter a username and a unique game password in place of the example values. Save them under **WoW game account** with the realm name in your password manager. The game password is separate from the Debian and MySQL passwords. Keep console output containing it private.
+
+~~~text
+account create YOUR_GAME_USERNAME YOUR_GAME_PASSWORD
+~~~
+
+Check that the console confirms account creation. A regular account is enough to play. If you later need administrative commands, use a dedicated GM account. [AzerothCore account commands](https://www.azerothcore.org/wiki/creating-accounts)
+
+## 4. Point the Windows client at the server
+
+Close the game first. In **Windows File Explorer**, open the game folder and find `realmlist.wtf` under `Data` and the client locale folder, such as `Data\enUS`. Keep a copy of the original file. Edit the existing file in Notepad and replace its contents with the following line for VirtualBox. For a dedicated Debian host, use its LAN address in place of `127.0.0.1`.
+
+~~~text
+set realmlist 127.0.0.1
+~~~
+
+Save the file as `realmlist.wtf`. With filename extensions visible in File Explorer, check that the name still ends in `.wtf`. Open `Wow.exe`, log in with the game account, and select the realm name you set. Create a character and enter the world. Reaching the realm list verifies the login path. Entering the world verifies the second connection.
+
+## If login fails
+
+| Symptom | What to check |
+| --- | --- |
+| The client cannot reach login | On Windows, run `Test-NetConnection 127.0.0.1 -Port 3724` in PowerShell, using the Debian LAN address for a dedicated host. Check `TcpTestSucceeded`, the login process, and the matching VM rule. |
+| Login works but selecting the realm fails | Repeat the PowerShell check with port `8085`. Check the world console and both addresses in the realm row. |
+| The client reports a wrong version | Check for client version `3.3.5a` and confirm you launched the executable from the folder you edited. |
+| The client rejects the credentials | Check that the world console confirmed account creation and use the credentials labeled **WoW game account**. |
+
+## Next step
+
+Return to [Start here](../start-here.md#follow-the-stages). The backup procedure and the first in-game bot test are pending.
