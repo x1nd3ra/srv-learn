@@ -326,4 +326,4 @@ Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TC
 
 ## Next step
 
-Once the process, port, and console checks pass, return to [Start here](../start-here.md#follow-the-stages). The first-play and backup stage covers the realm address, game account, Windows client login, and the first verified backup.
+Once the process, port, and console checks pass, continue to [Connect the Windows client and enter the realm](first-play.md).
