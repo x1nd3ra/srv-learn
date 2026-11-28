@@ -16,9 +16,9 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 - [ ] Record the VirtualBox version and exact settings on the Windows test host. Check the motherboard, CPU, acceleration, disk, display, and network settings before installing Debian.
 - [ ] Test the proposed VM settings in a clean Debian 13 amd64 guest. Record any unavailable toggles and whether the settings differ between Intel and AMD hosts.
 - [ ] Test bridged networking on a trusted home LAN. Choose the Windows adapter actually connected to the LAN, keep the guest MAC fixed, and reserve an IPv4 address in the router's DHCP settings. Confirm the reservation survives a cold boot. Record Ethernet and Wi-Fi results separately.
-- [ ] Confirm key-based SSH and sudo from Windows, then log in and enter the realm from a second LAN PC. Confirm that the client and realm settings use the guest LAN IP and that MySQL still listens on loopback.
+- [ ] Confirm SSH and sudo from Windows, including password login and the optional key setup, then log in and enter the realm from a second LAN PC. Confirm that the client and realm settings use the guest LAN IP and that MySQL still listens on loopback.
 - [ ] Once bridged passes, make it the documented LAN route and keep NAT with loopback forwarding for same-PC use or where bridging fails. Recheck SSH commands, realm address examples, and troubleshooting in both chapters.
-- [ ] Write a dedicated hardware guide covering boot media, disk selection, headless Debian, LAN access, and key-based SSH. Join the common install at the SSH and sudo checkpoint.
+- [ ] Write a dedicated hardware guide covering boot media, disk selection, headless Debian, LAN access, and SSH with optional key setup. Join the common install at the SSH and sudo checkpoint.
 
 ## 2. Re-run the installation from a blank VM
 
@@ -47,6 +47,10 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 - [ ] Reconcile the coverage page with each test run. Produce the video walkthrough after the written route is stable.
 
 ## Review cadence
+
+The assistant takes the first pass through each batch, checks commands and published instructions, and brings the maintainer only the decisions and live tests that need their input. Consolidate review notes so the maintainer can read one stable revision per batch.
+
+Assume a reader has never used a terminal. Explain the immediate goal before the command, define unfamiliar terms where they first matter, and show what success looks like before introducing another task. Keep technical detail and give readers time to absorb it.
 
 Whenever the full procedure changes, review the corresponding quick-guide commands in the same change. Check prerequisites, command order, paste boundaries, prompts, and success checks against the full procedure.
 
