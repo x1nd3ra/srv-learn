@@ -51,16 +51,32 @@ After verifying the downloaded file, run the following command on its own in the
 sudo dpkg -i "./$mysql_repo_package"
 ~~~
 
-In the **Configuring mysql-apt-config** menu, check the **MySQL Server & Cluster** row. If it already says **Currently selected: mysql-8.4-lts**, use the arrow keys to highlight the **Ok** row in the list and press `Enter` to save. If another series is selected, open **MySQL Server & Cluster** with `Enter`, select `mysql-8.4-lts`, then highlight **Ok** in the main list and press `Enter`. If the install completes without showing a menu, continue to the APT check below.
+In **Configuring mysql-apt-config**, look at **MySQL Server & Cluster**. If it shows **Currently selected: mysql-8.4-lts**, use the arrow keys to highlight the **Ok** row in the list and press `Enter` to save. If another series is selected, use the troubleshooting note below. If the installer returns to Bash without showing a menu, continue with the same check.
 
-When you are back at the Debian prompt, refresh APT and check the versions it would install.
+Back at the Debian prompt, run these commands one at a time.
 
 ~~~bash
 sudo apt update
 apt-cache policy mysql-server libmysqlclient-dev
 ~~~
 
-Confirm that both candidates are version `8.4` and come from `trixie/mysql-8.4-lts`. If either candidate is missing or comes from another release series, run `sudo dpkg-reconfigure mysql-apt-config`, select `mysql-8.4-lts`, and repeat the APT check.
+Both **Candidate** versions should start with `8.4.`, and both should come from `trixie/mysql-8.4-lts`. Once they match, continue to **Install MySQL**.
+
+<details>
+<summary>Choose MySQL 8.4 LTS if another series is selected or the candidates are missing</summary>
+
+If the menu has closed, reopen it from the Debian prompt.
+
+~~~bash
+sudo dpkg-reconfigure mysql-apt-config
+~~~
+
+1. Highlight **MySQL Server & Cluster** and press `Enter`.
+2. Select `mysql-8.4-lts` and press `Enter`.
+3. In the main list, highlight the **Ok** row and press `Enter`.
+4. Back at the Debian prompt, repeat the two APT commands above. If either candidate still fails the check, stop before installing MySQL and save the output of both commands.
+
+</details>
 
 ### Install MySQL
 
