@@ -12,8 +12,18 @@ This page tracks the Debian 13 AzerothCore and Playerbots walkthrough. **Documen
 | Build and game data | [CMake build and install](wow/install.md#4-build-and-install-the-programs), followed by [enUS server data](wow/install.md#5-add-the-server-side-game-data). | Build reached its final stages and the data download was underway. Capture the installed binaries, templates, archive version, and successful data load on first boot. |
 | First database import | [Four schemas and scoped grants](wow/install.md#6-create-the-four-databases), live configs, and startup with database updates enabled. | Startup on the migrated host used existing databases. Fresh import on the VM still needs confirmation. Record the first SQL error if one occurs. |
 | First startup | [Auth and world consoles, process ownership, listeners, and Playerbots initialization](wow/install.md#8-start-the-server-and-check-playerbots). | On the fresh VM, worldserver reported ready after 1 minute 15 seconds and printed `PlayerbotWorldThreadProcessor initialized`. The output for process ownership and both listeners is still pending, along with clean shutdown and restart. |
-| Realm and Windows client | [Realm addresses, account creation, client configuration, and login checks](wow/first-play.md). Same-PC VirtualBox NAT and dedicated-host LAN routes are drafted. | Same-PC VirtualBox NAT verified through Home Realm character selection. Windows reached both game ports after adding the two forwarding rules. Creating a character and entering the world remain to be checked. Test a second Windows PC on the home network separately. Check Windows access to both game ports if realm selection fails. |
-| First bot and first backup | The install starts with random bots disabled and the module enabled. | Document and test adding a bot to the group. Document the `server-lab` checkout and script install, then verify a Full archive on the fresh VM. |
+| Realm and Windows client | [Realm addresses, account creation, client configuration, and login checks](wow/first-play.md). Same-PC VirtualBox NAT and LAN addressing for bridged VMs and dedicated hosts are documented. | On the earlier same-PC NAT run, Windows reached both game ports. The maintainer reported entering the world in Shadowglen. Gameplay using the bridged VM’s LAN address and gameplay from a second PC are pending. |
+| First bot and first backup | The install starts with random bots disabled and the module enabled. | The maintainer reported adding a party bot on the earlier NAT VM. The command and expected result are in [first play](wow/first-play.md#5-invite-your-first-bot). Document the `server-lab` checkout and script install, then verify a Full archive on the fresh VM. |
+
+## Next VM run
+
+Use the Debian 13 VM that passed the PuTTY reconnect test. Keep the bridge for a first test of gameplay at the VM’s LAN address. Record the route you actually use.
+
+- [ ] Before the build, check the Windows client version, note the Debian and VirtualBox versions, verify the MySQL repository package signature, and save the MySQL version, loopback listeners, and binary logging result. Record both Git revisions.
+- [ ] After the build, check both binaries, the three configuration templates, and the four data directories. Save the build duration separately from download time.
+- [ ] On first startup, record whether the empty databases populate and both consoles reach their expected startup messages. Save the process ownership and listener checks. Remove credentials before sharing output.
+- [ ] Test both game ports from Windows using the address in first play. Enter the world and invite a party bot.
+- [ ] Log out, stop both programs cleanly, and restart them using the same build. Log back in with the existing character and confirm that the realm still works.
 
 ## Follow-up coverage
 
