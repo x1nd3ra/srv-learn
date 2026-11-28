@@ -6,7 +6,7 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 
 - [ ] Walk through Debian setup, WoW installation, and first play in reading order. Mark every switch between Windows, SSH, the VM console, MySQL, tmux, and a browser. Group work in the same place and put instructions and expected output beside the action. Keep references for background and troubleshooting.
 - [ ] Compare the structure and pacing with the older [WoW installation](https://github.com/x1nd3ra/server-learn/blob/main/docs/wow/10-installation.md) and [Debian installation](https://github.com/x1nd3ra/server-learn/blob/main/docs/00-debian/00-installation.md) guides. Review any corresponding material in server-lab too.
-- [ ] Restore useful server-learn introductions to terminal basics, terminal tools, Git, and tmux. Adapt paths and examples to the current setup. Offer them before installation as optional preparation, with essential instructions repeated briefly where used.
+- [x] Restore terminal basics, terminal tools, Git, and tmux as [optional preparation](docs/debian/terminal-prep.md). Link it from Start here and keep the essential commands in the walkthrough.
 - [ ] Label optional commands, settings, modules, and addons where the choice appears. Explain who benefits and where readers continue if they skip it.
 - [ ] Before release, remove test-only settings and procedures from the walkthrough. Move test evidence to coverage. Replace the forced zero random Playerbots setting with optional, tested recommendations for different host capacities and play styles.
 - [ ] End each walkthrough stage with a safe stopping point. State what should be complete, whether anything needs to stay running, and exactly where to resume.
