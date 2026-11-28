@@ -30,7 +30,7 @@ In the **Debian SSH session**, run each command and wait for it to finish. Read 
 
 ~~~bash
 sudo apt update
-sudo apt install ca-certificates wget gnupg openssl python3 git cmake make gcc g++ clang libssl-dev libbz2-dev libreadline-dev libncurses-dev libboost-all-dev libjemalloc-dev unzip nano tmux
+sudo apt install ca-certificates curl wget gnupg openssl python3 git cmake make gcc g++ clang libssl-dev libbz2-dev libreadline-dev libncurses-dev libboost-all-dev libjemalloc-dev unzip nano tmux
 ~~~
 
 ### Choose MySQL 8.4
@@ -183,6 +183,22 @@ Expect both programs and all three templates. Keep the source directory in place
 
 The server uses extracted files for maps, movement, and game definitions. Playerbots needs the English US (`enUS`) spell data on Debian. The language of the Windows game client can differ.
 
+In your **Debian SSH session**, paste this command as a whole. The download runs as the service account and extracts the files directly into the installed server's data directory. Wait until it returns to Bash.
+
+~~~bash
+sudo -u azerothcore -H env DATAPATH=/opt/azerothcore/env/dist/bin \
+  /opt/azerothcore/src/acore.sh client-data
+~~~
+
+Check that the server can find the four data directories.
+
+~~~bash
+sudo ls -ld /opt/azerothcore/env/dist/bin/{dbc,maps,vmaps,mmaps}
+~~~
+
+<details>
+<summary>Download and extract the archive manually if the helper fails</summary>
+
 Download the pre-extracted enUS data from the release linked in [AzerothCore's Linux server setup guide](https://www.azerothcore.org/wiki/linux-server-setup). The commands below use the v20 download. If the guide lists a different data version for your build, use that release's archive URL. The download and extraction need room for both the archive and the unpacked files.
 
 ~~~bash
@@ -192,6 +208,8 @@ sudo ls -ld /opt/azerothcore/env/dist/bin/{dbc,maps,vmaps,mmaps}
 ~~~
 
 Expect all four directories directly inside `bin`. If the download or extraction fails, stop at this step and keep the output. If startup later reports a data version mismatch, check the data release required by the checked-out core.
+
+</details>
 
 ## 6. Create the four databases
 
@@ -267,78 +285,15 @@ Run the command in the **Debian SSH session**, before starting the game server. 
 
 If you followed an earlier version of this guide and Python is missing, run `sudo apt install python3` first.
 
-**Paste the whole block**, including the final `PY`. You do not need to edit any lines inside it. If `sudo` asks first, use your Debian login password. When you see `AzerothCore database password:`, enter the generated password you tested in step 6. You can right-click to paste it if your terminal supports that. The password stays hidden. Press `Enter` to continue.
+**Paste the whole block.** It downloads the project's [configuration helper](https://github.com/x1nd3ra/server-lab/blob/01ee2027f97d3bf12ba34582c9deb9d2202065d6/scripts/wow/wow-configure.py) at a fixed revision and runs it only if the download succeeds.
 
 ~~~bash
-sudo -u azerothcore -H python3 - <<'PY'
-import getpass
-import os
-import re
-import tempfile
-import warnings
-from pathlib import Path
-
-warnings.simplefilter("error", getpass.GetPassWarning)
-try:
-    password = getpass.getpass("AzerothCore database password: ")
-except (getpass.GetPassWarning, EOFError):
-    raise SystemExit("Open an interactive Debian SSH session and try again.")
-if not re.fullmatch(r"[0-9a-f]{48}", password):
-    raise SystemExit("Use the 48-character password generated in step 6.")
-
-def connection(database):
-    return f'"127.0.0.1;3306;acore;{password};{database}"'
-
-config_dir = Path("/opt/azerothcore/env/dist/etc")
-settings = {
-    "authserver.conf": {
-        "LoginDatabaseInfo": connection("acore_auth"),
-    },
-    "worldserver.conf": {
-        "LoginDatabaseInfo": connection("acore_auth"),
-        "WorldDatabaseInfo": connection("acore_world"),
-        "CharacterDatabaseInfo": connection("acore_characters"),
-        "DataDir": '"/opt/azerothcore/env/dist/bin"',
-    },
-    "modules/playerbots.conf": {
-        "PlayerbotsDatabaseInfo": connection("acore_playerbots"),
-        "Playerbots.Enabled": "1",
-        "Playerbots.RandomBotAutologin": "0",
-        "Playerbots.MinRandomBots": "0",
-        "Playerbots.MaxRandomBots": "0",
-    },
-}
-
-updates = {}
-for name, values in settings.items():
-    path = config_dir / name
-    source = path if path.exists() else path.with_suffix(".conf.dist")
-    try:
-        content = source.read_text(encoding="utf-8")
-    except OSError as error:
-        raise SystemExit(f"Could not read {source}: {error.strerror}")
-    for key, value in values.items():
-        pattern = rf"^[ \t]*{re.escape(key)}[ \t]*=.*$"
-        content, matches = re.subn(
-            pattern, lambda _: f"{key} = {value}", content, flags=re.MULTILINE
-        )
-        if matches != 1:
-            raise SystemExit(f"{source}: expected one active setting for {key}.")
-    updates[path] = content
-
-with tempfile.TemporaryDirectory(dir=config_dir) as staging:
-    staged = {}
-    for i, (path, content) in enumerate(updates.items()):
-        with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=staging, prefix=f"{i}-", delete=False
-        ) as output:
-            output.write(content)
-        staged[path] = output.name
-    for path, temporary_path in staged.items():
-        os.replace(temporary_path, path)
-        print(f"Configured {path}")
-PY
+wow_config_script=$(mktemp) &&
+  wget -O "$wow_config_script" https://raw.githubusercontent.com/x1nd3ra/server-lab/01ee2027f97d3bf12ba34582c9deb9d2202065d6/scripts/wow/wow-configure.py &&
+  sudo -u azerothcore -H python3 - < "$wow_config_script"
 ~~~
+
+If `sudo` asks first, use your Debian login password. At `AzerothCore database password:`, use your terminal’s paste action to enter the generated password you tested in step 6. The terminal keeps it hidden. Press `Enter` to continue.
 
 Expect three `Configured` lines and a return to the Debian prompt. The command checks every setting before replacing any live file. If a template or setting is missing, stop and check that the build installed the expected templates. The resulting files are private to the service account. Database update settings are kept as they are, and Playerbots starts enabled with random bots disabled.
 
