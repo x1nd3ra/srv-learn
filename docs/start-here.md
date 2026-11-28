@@ -1,0 +1,25 @@
+# Start here
+
+Keep this page open as an index. Each stage ends at a result you can check before moving on. If you are deciding whether to host the realm, read the [Introduction](introduction.md) first.
+
+## Where you will work
+
+| Place | What you do there |
+| --- | --- |
+| Windows | Open VirtualBox, start the SSH connection, and run the WoW client. |
+| Debian console | Use the VM window during installation and when you need local access to troubleshoot SSH. |
+| Debian over SSH | Build, configure, and administer the server. SSH lets the terminal on Windows send commands to Debian. |
+
+A terminal window on Windows can show a Debian prompt. After SSH connects, commands in that session run on Debian. Run `whoami` to check your account and `hostname` to check the machine. Use your regular Debian account for sign-in. When a task needs administrator privileges, the guide marks the command with `sudo`.
+
+## Follow the stages
+
+1. **Create the Debian host.** Follow [Debian in VirtualBox](debian/virtualbox.md). Pause when a second SSH session opens with your key and `sudo whoami` prints `root`. A dedicated Debian machine joins the same walkthrough at that checkpoint. A separate physical installation walkthrough is planned.
+2. **Install AzerothCore and Playerbots.** This chapter is in preparation. From the SSH checkpoint, the Debian steps are shared. You will build the server, prepare the databases and configuration, and start the game processes under the dedicated `azerothcore` account.
+3. **Enter the realm and make a backup.** This chapter is in preparation. The checkpoint is entering the world from the game client, then shutting down cleanly and verifying a Full backup. Network setup depends on where the client runs. Same-PC play comes first, with a second-PC LAN test planned separately.
+
+## If a step goes differently
+
+During the install, pause before confirming any disk write and check the target. Keep your first SSH session open while you test key login in a second window. Long build steps can spend time on one task. If a command reports an error, stop at that step and save the command and the exact output before retrying.
+
+The written stages also serve as the order for the planned video walkthrough. Keep the relevant chapter open while following along so you can copy the commands and check the expected result.
