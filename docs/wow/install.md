@@ -45,7 +45,7 @@ After verifying the downloaded file, run the following command on its own in the
 sudo dpkg -i "./$mysql_repo_package"
 ~~~
 
-In the menu, use the arrow keys and `Enter` to open the server version entry. Select `mysql-8.4-lts`, return to the main menu, and select **Ok** to save. If the install completes and returns to the prompt without showing a menu, open it with `sudo dpkg-reconfigure mysql-apt-config`.
+In the menu, use the arrow keys and `Enter` to open the server version entry. Select `mysql-8.4-lts`, return to the main menu, and select **Ok** to save. If the install completes without showing a menu, continue to the APT check below.
 
 When you are back at the Debian prompt, refresh APT and check the versions it would install.
 
@@ -54,7 +54,7 @@ sudo apt update
 apt-cache policy mysql-server libmysqlclient-dev
 ~~~
 
-Confirm that both candidates are from the MySQL 8.4 repository. During the server installation, leave the MySQL root password blank to use local socket authentication. This lets Debian's root user open the MySQL administrator prompt with `sudo mysql`. MySQL root is a database administrator account.
+Confirm that both candidates are version `8.4` and come from `trixie/mysql-8.4-lts`. If either candidate is missing or comes from another release series, run `sudo dpkg-reconfigure mysql-apt-config`, select `mysql-8.4-lts`, and repeat the APT check. During the server installation, leave the MySQL root password blank to use local socket authentication. This lets Debian's root user open the MySQL administrator prompt with `sudo mysql`. MySQL root is a database administrator account.
 
 ~~~bash
 sudo apt install mysql-server libmysqlclient-dev
