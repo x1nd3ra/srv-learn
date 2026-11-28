@@ -1,6 +1,6 @@
 # Install Debian in VirtualBox on Windows
 
-This draft takes you from a blank VM to a working SSH login from the Windows PC running VirtualBox. A first pass on Windows reached the Debian SSH prompt. A repeat run and second-PC gameplay test are pending.
+This draft takes you from a blank VM to a working SSH login from the Windows PC running VirtualBox. A Debian 13 VM installed with NAT was switched to bridged Wi-Fi and verified from the Windows host through PuTTY login, sudo, and saved-session reconnect. Gameplay from a second PC is pending. See [coverage and test status](../coverage.md).
 
 ## 1. Create the VM
 
