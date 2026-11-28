@@ -31,7 +31,13 @@ Use plain language. Include enough context for the reader to understand what the
 5. **Show what success looks like.** Use a prompt, output line, screen label, or observable result. Show checks at points where further steps depend on success. End the chapter with a checkpoint and a link to the next stage where one exists.
 6. **Give a recovery path.** Cover likely failures where they occur or link to an applicable troubleshooting section. Tell the reader when to stop and what output to save. Use a symptom and action table when readers need to look up several possible failures.
 
-For a routine procedure, a familiar command can come immediately after its location and prerequisites. If the page includes a short version, point first-time readers to the full procedure. Carry over any prerequisite, warning, or check needed to run the short version safely. When commands must be run separately, say so before the block.
+For a routine procedure, a familiar command can come immediately after its location and prerequisites. If the page includes a short version, point first-time readers to the full procedure. Carry over any prerequisite, warning, or check needed to run the short version safely. State the paste instructions before the block.
+
+## Say what to paste together
+
+- For a block with multiple commands, say whether to run each command separately or paste the entire block. Use separate commands when a step can prompt for input, when the reader must check a result before moving on, or when later commands depend on earlier ones succeeding.
+- Mark a group of independent read-only checks **Paste the whole block** when readers can run them together. For commands run separately, tell readers to wait for the prompt to return and stop if a command fails.
+- A Bash command continued with backslashes is one command. Tell readers to paste all its lines together. Keep prompts, output, and configuration examples separate from shell input.
 
 ## Format commands and examples
 
