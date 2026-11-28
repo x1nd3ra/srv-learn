@@ -6,7 +6,11 @@ This draft takes you from a blank VM to a working SSH login from the Windows PC 
 
 Download [VirtualBox for Windows hosts](https://www.virtualbox.org/wiki/Downloads) and the [Debian 13 amd64 netinst ISO](https://www.debian.org/releases/trixie/debian-installer/). The ISO is the installer image. Keep it as a file on Windows.
 
-In VirtualBox Manager, create a VM called `debian-game-test`. Select the Debian ISO and disable unattended installation so you can follow the Debian installer. On a Windows host with 40 GiB of RAM, use 4 virtual CPUs, 8 GiB of RAM, and a new dynamically allocated 80 GiB virtual disk as starting settings for this test. The virtual disk grows as the guest writes data. It still needs enough free space on Windows.
+In VirtualBox Manager, create a VM called `debian-game-test`. Select the Debian ISO and **disable unattended installation**. Clear **Install OS Using Unattended Installation**, or check **Skip Unattended Installation** if your version shows that label.
+
+Unattended installation lets VirtualBox answer installer prompts using settings you provide ahead of time. It still installs Debian on the VM’s virtual disk. This guide uses the Debian installer directly so you can leave the root password blank, create a normal user with `sudo` access, and select **SSH server** during software selection. [VirtualBox installation options](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html)
+
+On a Windows host with 40 GiB of RAM, use 4 virtual CPUs, 8 GiB of RAM, and a new dynamically allocated 80 GiB virtual disk as starting settings for this test. The virtual disk grows as the guest writes data. It still needs enough free space on Windows.
 
 Before starting Debian, confirm the ISO is mounted, the new disk is attached, and EFI is disabled for this BIOS-mode walkthrough. On a smaller host, leave enough memory and CPU capacity for Windows. The [hardware settings table](#hardware-settings-for-the-next-clean-vm-test) lists the remaining baseline settings.
 
