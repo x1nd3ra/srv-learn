@@ -47,6 +47,8 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 - [ ] Add optional modules, client addons, and customization after documenting compatibility checks and rollback. Track raw SQL and single-character exports separately.
 - [ ] Reconcile the coverage page with each test run. Produce the video walkthrough after the written route is stable.
 
+- [ ] Run the update safety and Windows access procedures on a disposable VM. Check snapshot recovery, the config helpers, SFTP download, HeidiSQL, and the LAN address after a reboot.
+
 ## QoL to place
 
 Convenience material from the earlier `server-learn` repository that `srv-learn` does not carry yet. Each row names the source and the chapter where it saves the reader time. Move a row to the chapter in the same commit that writes it, then tick it here.
@@ -57,10 +59,10 @@ Source names: **QoL** is `docs/reference/original-guides/qol guide.txt`. **Tools
 
 ### Update chapter (batch 4)
 
-- [ ] **Snapshot before an update.** Stop the server, `shutdown now`, take a VirtualBox snapshot, start the VM, then update. Source: QoL, "Updating AzerothCore". Reader benefit: a one-click way back if the build or database update breaks.
-- [ ] **New config options after an update.** An update never touches your config files, so new options do not appear. Explain the two ways to get them (merge by hand, or reset to the new template and re-enter your settings) and why the first is safer. Use `wow-config-update` and `wow-config-overwrite` instead of the old `cp` commands. Source: QoL; Updates §6.
-- [ ] **Build-failure ladder, in this order.** Record the first error, preserve local edits and module revisions, then try a fresh build (`wow-compile`) → temporarily move suspected module checkouts outside the build source tree, then rebuild → keep only the Playerbots module and rebuild → `git restore` in the core and in the Playerbots module → last resort: back up the databases, reinstall, import. Run it as `azerothcore`, and state that `git restore` also throws away your own source edits. Source: QoL; Updates §5.3. Old path `var/build` is now `/opt/azerothcore/build`.
-- [ ] **After any source edit: rebuild, then restart.** The change takes effect only after `wow-build` and a stop and start. An update that touches the same files can undo or conflict with the edit. Source: QoL, "Source code changes".
+- [x] [Snapshot before an update](docs/wow/updates.md#optional-virtualbox-snapshot).
+- [x] [New config options after an update](docs/wow/updates.md#2-review-configuration-after-rebuilding).
+- [x] [Build-failure ladder, in this order](docs/wow/updates.md#3-if-the-build-fails).
+- [x] [After any source edit: rebuild, then restart](docs/wow/updates.md#3-if-the-build-fails).
 
 ### Terminal preparation (`docs/debian/terminal-prep.md`)
 
@@ -91,10 +93,10 @@ Source names: **QoL** is `docs/reference/original-guides/qol guide.txt`. **Tools
 
 ### Windows access and network (batch 4, "stable addressing, Windows file access")
 
-- [ ] **Copy configs to Windows.** `sftp` to the VM, go to the `etc` folder, `get -R *`. Check read permission first, because the files belong to `azerothcore`. Source: QoL, last section. WinSCP version: Post-install §8.3.
-- [ ] **Private LAN address.** What `192.168.x.x` means and why it does not reach the internet. Source: Post-install §7.1 and §7.2. Fits next to the DHCP reservation text in the VirtualBox chapter.
-- [ ] **Security boundaries.** What to expose, what to keep local (MySQL on loopback, no router forwarding). Source: Post-install §10.
-- [ ] **HeidiSQL through SSH.** Source: DB §3. Already planned in batch 4 under "GUI database access".
+- [x] [Copy configs to Windows](docs/debian/windows-access.md#copy-one-protected-configuration-file).
+- [x] [Private LAN address](docs/debian/windows-access.md#3-keep-the-lan-address-stable).
+- [x] [Security boundaries](docs/debian/windows-access.md#3-keep-the-lan-address-stable).
+- [x] [HeidiSQL through SSH](docs/debian/windows-access.md#2-connect-heidisql-through-ssh).
 
 ## Scripts and `server-lab`
 
