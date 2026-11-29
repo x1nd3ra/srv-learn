@@ -17,10 +17,11 @@ This page tracks the Debian 13 AzerothCore and Playerbots walkthrough. **Documen
 
 ## Next VM run
 
-Use the Debian 13 VM that passed the PuTTY reconnect test. Keep the bridge for a first test of gameplay at the VM’s LAN address. Record the route you actually use.
+Use the Debian 13 VM that passed the PuTTY reconnect test. Keep the bridge for a first test of gameplay at the VM’s LAN address. Record the route you actually use. Keep the existing 80 GB virtual disk for this run.
 
 - [ ] Before the build, check the Windows client version, note the Debian and VirtualBox versions, check that APT authenticates the MySQL source and selects both 8.4 candidates, and save the MySQL version, loopback listeners, and binary logging result. Record both Git revisions.
 - [ ] After the build, check both binaries, the three configuration templates, and the four data directories. Save the build duration separately from download time.
+- [ ] Run `df -h /` after compilation, after extracting the game data, and after the first database import. Record the `Used` value for `/` at each point to help assess the proposed 40 GB disk.
 - [ ] On first startup, record whether the empty databases populate and both consoles reach their expected startup messages. Save the process ownership and listener checks. Remove credentials before sharing output.
 - [ ] Test both game ports from Windows using the address in first play. Enter the world and invite a party bot.
 - [ ] Log out, stop both programs cleanly, and restart them using the same build. Log back in with the existing character and confirm that the realm still works.
