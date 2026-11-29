@@ -57,9 +57,80 @@ The installation chapter installs Nano, Git, and tmux when it adds the build too
 | See TCP ports listening on Debian | `sudo ss -ltnp`. To test whether Windows can reach a game port, use the PowerShell checks in [first play](../wow/first-play.md#4-point-the-windows-client-at-the-server). |
 | Watch CPU, memory, and processes | `top`, or the optional `htop` package. Press `q` to quit. |
 | Find which folders take up space | The optional `ncdu` package. Use `ncdu -rr ~` to browse your home directory in read-only mode. |
-| Browse files in two panels or print a directory tree | Optional packages `mc` and `tree`. In Midnight Commander, `Tab` switches panels and `F10` exits. Use `tree -L 2` to limit the listing to two levels. |
+| Browse files in two panels or print a directory tree | See [Midnight Commander](#midnight-commander), or use the optional `tree` package. Use `tree -L 2` to limit the listing to two levels. |
 
 Run `nano FILE` to open a text file, replacing `FILE` with the path. For a system file, follow the exact command shown in the install chapter. Nano displays `^` for the Ctrl key. Press `Ctrl+O`, then Enter to confirm the filename, then `Ctrl+X` to leave. Check the filename before saving. When Nano is open, typing goes into the file. Return to the Bash prompt before running shell commands.
+
+### Midnight Commander
+
+Midnight Commander (`mc`) shows two folders side by side in the SSH terminal. Use it as your regular Debian user to browse and organise files you own. For protected server files, follow the editing command in the chapter that uses them.
+
+Refresh Debian’s package list.
+
+~~~bash
+sudo apt update
+~~~
+
+Install Midnight Commander and Nano.
+
+~~~bash
+sudo apt install mc nano
+~~~
+
+Open the file manager in your home folder.
+
+~~~bash
+mc ~
+~~~
+
+The highlight shows which file you are on. Press Tab to switch panels. For a copy or move, open the destination folder in the other panel first.
+
+#### Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| Up or Down, then Enter | Choose and open a folder. Select `..` to go up. |
+| Tab | Switch panels. |
+| Insert | Mark or unmark a file for a group operation. |
+| `+` with the command line empty | Mark files by pattern, such as `*.txt`. |
+| Alt+I | Show the current folder in the other panel. |
+| Alt+? | Find files by name or by text inside them. On many keyboards, press Alt+Shift+/. |
+| F3 / F4 | View / edit the selected file. |
+| F5 / F6 | Copy / move the selection. Check the destination before confirming. |
+| Shift+F6 | Rename one file in the current folder if your terminal sends the shortcut. |
+| F8 | Delete the selection. |
+| F9 / F10 | Open the menu bar / exit Midnight Commander. |
+
+**Warning** F8 deletes files without putting them in the Windows Recycle Bin. Check the active panel and all marked files before confirming.
+
+#### Keep your preferences
+
+To save panel settings on exit, turn on **Options → Panel Options → Auto save panels setup**. To use Nano with F4, turn off **Options → Configuration → Use internal editor**. Use **Options → Save setup** to keep these choices.
+
+Exit with F10, then open your Bash settings.
+
+~~~bash
+nano ~/.bashrc
+~~~
+
+Add these lines once. The first sets your preferred editor for terminal programs. The second loads Debian’s Midnight Commander wrapper, so your shell stays in the active panel’s folder when you quit.
+
+~~~bash
+export EDITOR=nano
+[ -r /usr/share/mc/bin/mc.sh ] && . /usr/share/mc/bin/mc.sh
+~~~
+
+Save and exit Nano. Open a new SSH terminal to load the settings.
+
+#### Check it worked
+
+Open `mc`, enter a subfolder you own, and quit with F10. Run `pwd` in the SSH terminal. The path should match the last active panel.
+
+#### If it fails
+
+If a shortcut goes to Windows, open the action from the menu bar or use **Options → Learn keys**. If `pwd` shows the original directory, check `type mc` in the new SSH terminal to see whether Bash loaded the wrapper alias.
+
+[Midnight Commander manual for Debian 13](https://manpages.debian.org/trixie/mc-data/mc.1.en.html) · [Debian package file list](https://packages.debian.org/trixie/amd64/mc/filelist)
 
 ## Git
 

@@ -64,8 +64,8 @@ Source names: **QoL** is `docs/reference/original-guides/qol guide.txt`. **Tools
 
 ### Terminal preparation (`docs/debian/terminal-prep.md`)
 
-- [ ] **Midnight Commander setup.** Install `mc`. Add the `mc-wrapper` alias to `~/.profile` so the shell stays in the folder you left. Set `EDITOR=nano`. Turn on **Options → Panel Options → Auto save panels setup**. Today the page has one line for `mc`. Source: QoL; Tools §2.
-- [ ] **Midnight Commander keys.** Table: search files and text (Alt+Shift+?), view F3, edit F4, copy F5, move F6, rename Shift+F6, delete F8, close F10, menu F9, mark Insert, same folder in the other panel Alt+i, select by pattern Shift++, move with arrows and Enter. Source: QoL; Tools §2.1.
+- [x] **Midnight Commander setup.** Document installation, Nano, the Debian wrapper, and panel preferences. [Terminal preparation](docs/debian/terminal-prep.md#midnight-commander)
+- [x] **Midnight Commander keys.** Document navigation, search, file operations, and terminal fallback. [Keyboard shortcuts](docs/debian/terminal-prep.md#keyboard-shortcuts)
 - [ ] **Open decision: `mc` and the service account.** Files under `/opt/azerothcore` belong to `azerothcore`, so `mc` as your own user may not edit them. Decide whether the page shows `sudo -u azerothcore -H mc` or leaves `mc` for your own files. Needs a test on Debian.
 - [ ] **Other tools.** `htop`, `ncdu`, `fastfetch`, `tree`, `lsof`, `ss`, `journalctl`, `systemctl`. The old page had a section for each. Decide which belong in terminal-prep and which in the troubleshooting tables. Source: Tools §3 to §8.
 
