@@ -31,9 +31,9 @@ If you are new to the command line, skim [Terminal preparation](debian/terminal-
 
 ## Follow the stages
 
-1. **Create the Debian host.** Follow [Debian in VirtualBox](debian/virtualbox.md). Pause when SSH connects from Windows and `sudo whoami` prints `root`. Key login is optional. A dedicated Debian machine joins the same walkthrough at that checkpoint. A separate physical installation walkthrough is planned.
-2. **Install AzerothCore and Playerbots.** Follow the [draft installation chapter](wow/install.md). The fresh VM run reached worldserver startup and Playerbots initialization. From the SSH checkpoint, the Debian steps are shared. You will build the server, prepare the databases and configuration, and start the game processes under the dedicated `azerothcore` account.
-3. **Enter the realm and make a backup.** Follow the [draft first-play chapter](wow/first-play.md) to enter the realm. The backup procedure is in preparation. The checkpoint is entering the world from the game client, then shutting down cleanly and verifying a Full backup. Network setup depends on where the client runs. The maintainer entered the world from the Windows PC running VirtualBox and invited a paladin bot. The fresh-VM Full backup and second-PC LAN tests are pending.
+1. **Create the Debian host.** Use NAT for play on the Windows host or select bridged networking for other PCs on your LAN. Follow [Debian in VirtualBox](debian/virtualbox.md). Pause when SSH connects from Windows and `sudo whoami` prints `root`. Key login is optional. A dedicated Debian machine joins the same walkthrough at that checkpoint. A separate physical installation walkthrough is planned.
+2. **Install AzerothCore and Playerbots.** Follow the [draft installation chapter](wow/install.md). From the SSH checkpoint, the Debian steps are shared. You will build the server, prepare the databases and configuration, and start the game processes under the dedicated `azerothcore` account.
+3. **Enter the realm and make a backup.** Follow the [draft first-play chapter](wow/first-play.md) to enter the realm. The backup procedure is in preparation. The checkpoint is entering the world from the game client, then shutting down cleanly and verifying a Full backup. Network setup depends on where the client runs. See [coverage](coverage.md) for test results and pending checks.
 
 ## If a step goes differently
 
