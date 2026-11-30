@@ -76,8 +76,8 @@ Source names: **QoL** is `docs/reference/original-guides/qol guide.txt`. **Tools
 ### Shortcut commands (new page, suggested `docs/wow/commands.md`)
 
 - [ ] **The `wow-*` shortcuts.** Start, stop, console access, build, update preview, config editing, backup and restore. A draft exists (`wow-commands.md`, delivered with this list) and needs the script fixes applied before it goes in. Source: Ops §7; `bashrc-aliases.md`.
-- [ ] **Power off the machine after a stop.** `wow-stop`, check both processes are gone, then `shutdown now`. Source: Ops §5.4.
-- [ ] **Accounts and GM commands.** Create an account, set GM level, change a password, list online accounts, show server information, and which commands run in the console versus in game. Source: Ops §6. Keep the old rule that console commands and shell commands are never mixed.
+- [x] [Orderly stop, process check and power-off](docs/wow/daily-operation.md#4-stop-the-realm-and-optionally-power-off). Integrate `wow-stop` with the shortcut batch.
+- [x] [Game accounts and console commands](docs/wow/daily-operation.md#5-manage-game-accounts). Covers player creation, GM access, password reset, online accounts and server information.
 
 ### Optional customisation chapter (after batch 4)
 

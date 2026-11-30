@@ -166,6 +166,6 @@ Look for a message that the bot joined your party and a second portrait beside y
 
 ## Next step
 
-Log out of the game before shutting down the server. To leave it running, detach from tmux. To stop it cleanly, follow the world and auth shutdown steps in [step 2](#2-set-the-realm-address). To start the same realm again, use [step 3](#3-restart-the-processes-and-create-a-game-account) and sign in with your existing game account.
+Detach to leave the realm running. For your next session, use [Daily operation and game accounts](daily-operation.md) to reopen the consoles, stop for the night, or start again after reboot.
 
 Return to [Start here](../start-here.md#follow-the-stages). The next checkpoint is a verified Full backup. The fresh-VM backup walkthrough is still pending.

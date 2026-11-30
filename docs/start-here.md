@@ -35,6 +35,8 @@ If you are new to the command line, skim [Terminal preparation](debian/terminal-
 2. **Install AzerothCore and Playerbots.** Follow the [draft installation chapter](wow/install.md). From the SSH checkpoint, the Debian steps are shared. You will build the server, prepare the databases and configuration, and start the game processes under the dedicated `azerothcore` account.
 3. **Enter the realm and make a backup.** Follow the [draft first-play chapter](wow/first-play.md) to enter the realm. The backup procedure is in preparation. The checkpoint is entering the world from the game client, then shutting down cleanly and verifying a Full backup. Network setup depends on where the client runs. See [coverage](coverage.md) for test results and pending checks.
 
+After first play, use [Daily operation and game accounts](wow/daily-operation.md) to reopen the world console, stop the realm and manage logins.
+
 ## If a step goes differently
 
 During the install, pause before confirming any disk write and check the target. If you set up SSH keys, keep your working session open while you test key login in a second window. Long build steps can spend time on one task. If a command reports an error, stop at that step and save the command and the exact output before retrying.
