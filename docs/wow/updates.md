@@ -14,7 +14,7 @@ Use the SSH terminal with your regular Debian account. The examples use the [ins
 
 Record the core and module commit IDs with the [revision checks](install.md#record-the-source-revisions). Record the revision for every additional module. Check each checkout for local edits with `git status --short` and preserve those edits and any untracked files in a separate copy before changing the source.
 
-Use the [orderly stop procedure](first-play.md#2-set-the-realm-address) for both programs. Make and verify a Full backup of the databases and configuration using your installed [server-lab backup tools](https://github.com/x1nd3ra/server-lab/tree/main/scripts/wow). Copy the verified archive off the Debian machine. Confirm the backup covers any extra databases your modules use.
+Use the [orderly stop procedure](first-play.md#2-set-the-realm-address) for both programs. [Make a Full backup, check it and copy it off Debian](backup-restore.md). Confirm the backup covers any extra databases your modules use.
 
 ### Optional VirtualBox snapshot
 

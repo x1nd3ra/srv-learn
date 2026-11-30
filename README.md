@@ -13,6 +13,7 @@ Read the [Introduction](docs/introduction.md) to decide whether to host a realm,
 | [Install AzerothCore and Playerbots](docs/wow/install.md) | Create the service account and directories, install dependencies, build the server, prepare MySQL, and configure the realm. | Start the authentication and world processes as the `azerothcore` user and confirm Playerbots initialized. |
 | [Enter the realm](docs/wow/first-play.md) | Connect from Windows and invite your first bot. | Enter the world with a party member. |
 | [Daily operation and game accounts](docs/wow/daily-operation.md) | Start, stop, reconnect and manage game logins. | Return to the realm with an existing character. |
+| [Backup and restore](docs/wow/backup-restore.md) | Save the databases and configuration and keep a copy off Debian. | Recover a character on a disposable VM. |
 | [Update and recovery](docs/wow/updates.md) · [Windows access](docs/debian/windows-access.md) | Prepare for updates and connect Windows tools. | Find the procedure for the task at hand. |
 
 The Debian section starts with a Windows-hosted virtual machine. The dedicated-computer route joins it at the SSH and sudo checkpoint. Command blocks identify which machine and account to use. The walkthrough introduces each terminal tool at its first use and shows the expected result before moving on.

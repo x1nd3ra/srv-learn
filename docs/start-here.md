@@ -33,7 +33,7 @@ If you are new to the command line, skim [Terminal preparation](debian/terminal-
 
 1. **Create the Debian host.** Use NAT for play on the Windows host or select bridged networking for other PCs on your LAN. Follow [Debian in VirtualBox](debian/virtualbox.md). Pause when SSH connects from Windows and `sudo whoami` prints `root`. Key login is optional. A dedicated Debian machine joins the same walkthrough at that checkpoint. A separate physical installation walkthrough is planned.
 2. **Install AzerothCore and Playerbots.** Follow the [draft installation chapter](wow/install.md). From the SSH checkpoint, the Debian steps are shared. You will build the server, prepare the databases and configuration, and start the game processes under the dedicated `azerothcore` account.
-3. **Enter the realm and make a backup.** Follow the [draft first-play chapter](wow/first-play.md) to enter the realm. The backup procedure is in preparation. The checkpoint is entering the world from the game client, then shutting down cleanly and verifying a Full backup. Network setup depends on where the client runs. See [coverage](coverage.md) for test results and pending checks.
+3. **Enter the realm and make a backup.** Follow the [draft first-play chapter](wow/first-play.md) to enter the realm. Then [make a Full backup and copy it off Debian](wow/backup-restore.md). The checkpoint is entering the world from the game client, then shutting down cleanly and verifying a Full backup. Network setup depends on where the client runs. See [coverage](coverage.md) for test results and pending checks.
 
 After first play, use [Daily operation and game accounts](wow/daily-operation.md) to reopen the world console, stop the realm and manage logins.
 

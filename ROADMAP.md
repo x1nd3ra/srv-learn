@@ -38,7 +38,8 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 - [ ] Inventory all server-lab scripts and map them to the guide steps they can simplify. Use tested scripts in the normal path wherever they replace tedious or error-prone multiline commands. Explain what each script changes and how to verify the result.
 - [ ] Check the installed server-lab scripts against the fresh service account, paths, and tmux sessions. Audit start, clean stop, status, console access, and first-start prompts. Use one documented checkout or installation step and keep manual recovery commands available.
 - [ ] Verify the first party bot on both supported routes. Recommend Botraiser as an optional client addon for controlling a party or raid through its configurable panel. Cover installation, the first in-game check, and the built-in command for readers who skip it.
-- [ ] Make and verify a Full backup on the fresh VM. Document Standard versus Full, off-host copies, and a restore test on a disposable VM. Confirm restored login and character progress.
+- [x] Document [Standard and Full backups, archive checks, off-host transfer and disposable restore](docs/wow/backup-restore.md).
+- [ ] Exercise the published route on the fresh VM and recover the saved character on a disposable VM.
 
 ## 4. Operations and follow-up chapters
 
