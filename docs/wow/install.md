@@ -45,43 +45,20 @@ sudo apt install ca-certificates curl wget gnupg openssl python3 git cmake make 
 
 ### Add the MySQL 8.4 LTS repository
 
-Add Oracle’s MySQL 8.4 LTS source so APT can verify the packages. If you already added Oracle’s source on this VM, go to the package candidate check below.
+Oracle’s setup package adds the package source and its signing key. If this VM already has an Oracle MySQL source, skip the download and start at the package list refresh below.
 
-Download Oracle’s signing key, then display its fingerprint.
-
-~~~bash
-wget -O "$HOME/mysql-repo-key.asc" https://repo.mysql.com/RPM-GPG-KEY-mysql-2025
-~~~
+In the SSH terminal, download the setup package from Oracle. The menu opens during installation.
 
 ~~~bash
-gpg --show-keys --fingerprint "$HOME/mysql-repo-key.asc"
+wget -O "$HOME/mysql-apt-config.deb" https://repo.mysql.com/apt/debian/pool/mysql-apt-config/m/mysql-apt-config/mysql-apt-config_0.8.40-1_all.deb &&
+  sudo apt install "$HOME/mysql-apt-config.deb"
 ~~~
 
-Under **MySQL Release Engineering**, expect the fingerprint below. Compare all 40 characters before continuing. If the download fails, the fingerprint differs, or GnuPG reports an expired key, stop and check Oracle’s current key before installing it. [Oracle’s MySQL signing key documentation](https://dev.mysql.com/doc/refman/8.4/en/checking-gpg-signature.html)
+1. Open the server version entry and choose `mysql-8.4-lts`.
+2. Back in the main menu, check that the server entry shows 8.4 LTS.
+3. Select **Ok** and press Enter to save. You’re back in the SSH terminal when the menu closes.
 
-~~~text
-BCA4 3417 C3B4 85DD 128E  C6D4 B7B3 B788 A8D3 785C
-~~~
-
-After the fingerprint matches, create the key directory and install the key.
-
-~~~bash
-sudo install -d -m 0755 /etc/apt/keyrings &&
-  sudo install -m 0644 "$HOME/mysql-repo-key.asc" /etc/apt/keyrings/mysql.asc
-~~~
-
-Add the source file. `Signed-By` tells APT which key can authenticate this source. [Debian APT source format](https://manpages.debian.org/trixie/apt/sources.list.5.en.html)
-
-~~~bash
-sudo tee /etc/apt/sources.list.d/mysql-8.4.sources >/dev/null <<'EOF'
-Types: deb
-URIs: https://repo.mysql.com/apt/debian/
-Suites: trixie
-Components: mysql-8.4-lts
-Architectures: amd64
-Signed-By: /etc/apt/keyrings/mysql.asc BCA43417C3B485DD128EC6D4B7B3B788A8D3785C
-EOF
-~~~
+If the download is unavailable, check the filename on [Oracle’s APT download page](https://dev.mysql.com/downloads/repo/apt/) before retrying.
 
 Refresh the package list. If APT accepts the source, check the two candidates.
 
@@ -103,9 +80,9 @@ If **Configuring mysql-community-server** asks for a root password, leave it bla
 sudo apt install mysql-server libmysqlclient-dev
 ~~~
 
-Leaving the field blank lets you administer MySQL locally with `sudo mysql`. Save that command under `MySQL administrator` in your password manager. You will generate a separate password for AzerothCore in step 6.
+With the field blank, MySQL uses your local Debian administrator identity. Run `sudo mysql` when the guide asks you to administer the databases. If `sudo` asks for a password, enter your Debian login password.
 
-Once the installer returns to Bash, check the service and version.
+Once the installer closes, check that the service is running.
 
 ~~~bash
 systemctl is-active mysql
@@ -117,7 +94,7 @@ Once the service reports `active`, check the version.
 sudo mysql -e 'SELECT VERSION();'
 ~~~
 
-Expect `active` and a server version starting with `8.4.`. If MySQL asks for a root password because you set one, save it under `MySQL root` in your password manager. Add `-p` to the MySQL administrator commands and enter that password at the prompt. [MySQL APT installation manual](https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html)
+Look for a server version starting with `8.4.`. If you deliberately set a MySQL root password, add `-p` to the administrator’s MySQL command and enter that password when prompted.
 
 ### Keep the database local and limit log growth
 
@@ -129,7 +106,7 @@ Open the MySQL settings in Nano.
 sudo nano /etc/mysql/my.cnf
 ~~~
 
-In Nano, go to the bottom and paste these four lines together.
+In Nano, go to the bottom and add the settings below. If you chose to keep binary logging, omit the last line.
 
 ~~~ini
 [mysqld]
@@ -140,7 +117,7 @@ skip-log-bin
 
 Save with `Ctrl+O`, press `Enter` to confirm the filename, then exit with `Ctrl+X`.
 
-**Warning** Restarting MySQL disconnects its clients. Complete this step before starting the game server.
+**Warning:** Restarting MySQL disconnects its clients. Complete this step before starting the game server.
 
 Restart MySQL. If the restart fails, see [If a step fails](#if-a-step-fails).
 
@@ -156,7 +133,7 @@ sudo ss -ltnp '( sport = :3306 or sport = :33060 )'
 sudo mysql -e 'SELECT @@GLOBAL.log_bin AS binary_logging;'
 ~~~
 
-Expect `active`, `127.0.0.1:3306`, and `binary_logging` equal to `0` for the standalone setup. If MySQL's optional X Protocol port `33060` is present, it should also use loopback. Stop here if either MySQL port listens on all interfaces or the service fails to start.
+Expect `active`, `127.0.0.1:3306`, and `binary_logging` equal to `0` with logging disabled (or `1` if you kept it enabled). If MySQL's optional X Protocol port `33060` is present, it should also use loopback. Stop here if either MySQL port listens on all interfaces or the service fails to start.
 
 ## 3. Create the service account and get the source
 
@@ -185,7 +162,7 @@ sudo -u azerothcore -H git clone --branch Playerbot https://github.com/mod-playe
 sudo -u azerothcore -H git clone --branch master https://github.com/mod-playerbots/mod-playerbots.git /opt/azerothcore/src/modules/mod-playerbots
 ~~~
 
-Check the branches in your **Debian SSH session**. Expect `Playerbot` followed by `master`.
+Check the branches in the SSH terminal. Expect `Playerbot` followed by `master`.
 
 ~~~bash
 sudo -u azerothcore -H git -C /opt/azerothcore/src branch --show-current
@@ -276,80 +253,65 @@ The MySQL user `acore` is the login used by the server programs. It needs permis
 | `acore_world` | Quests, creatures, and other world data |
 | `acore_playerbots` | Playerbots data |
 
-### Generate and save the password
+### Check for an earlier attempt
 
-Generate the password for the server’s MySQL login.
-
-~~~bash
-openssl rand -hex 24
-~~~
-
-Save the output under `AzerothCore database login` in your password manager. Include the Debian hostname and MySQL username `acore`. Keep the entry open for the login test and configuration.
-
-### Open MySQL
-
-Open MySQL as the administrator. This command keeps what you type, including the new password, out of the MySQL history file.
+In the SSH terminal, open MySQL as administrator. This command keeps the SQL you enter out of the MySQL history file.
 
 ~~~bash
 sudo env MYSQL_HISTFILE=/dev/null mysql
 ~~~
 
-Wait for the `mysql>` prompt. Run the SQL below at that prompt, with the semicolon at the end of each statement.
-
-### Create the databases
-
-At the `mysql>` prompt, run the blocks in order. After each one, check for `Query OK`. If a database or user already exists, see the resume instructions below.
+At the `mysql>` prompt, check for the four databases and the local application login.
 
 ~~~sql
-CREATE DATABASE acore_auth DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+SHOW DATABASES WHERE `Database` IN ('acore_auth','acore_characters','acore_world','acore_playerbots');
+SELECT User, Host FROM mysql.user WHERE User = 'acore';
 ~~~
+
+On a fresh installation, both results say `Empty set`. If either result contains rows, use the recovery instructions below before changing anything.
+
+### Create the login and databases
+
+At `mysql>`, generate a password made of letters and digits. These characters also fit in the server configuration in step 7.
 
 ~~~sql
-CREATE DATABASE acore_characters DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+SELECT HEX(RANDOM_BYTES(24)) AS acore_password;
 ~~~
 
-~~~sql
-CREATE DATABASE acore_world DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-~~~
-
-~~~sql
-CREATE DATABASE acore_playerbots DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-~~~
-
-<details>
-<summary>Resume after a database already exists</summary>
-
-At `mysql>`, run `SHOW DATABASES;`. On the fresh host you have been setting up, compare the four `acore_` names in the table above with the output. Run only the CREATE statements for names that are missing. If you are unsure where an existing database came from, stop and check before using it.
-
-If you already created the `acore` login in this walkthrough, keep the password you saved, skip CREATE USER, and run the four grants again. Then test the login below.
-
-</details>
-
-### Create the login and grant access
-
-In the next command, replace only `YOUR_DATABASE_PASSWORD` with the generated password saved under `AzerothCore database login`. Keep the single quotes and the final semicolon. Run the edited command at `mysql>` and wait for `Query OK`.
+Save the 48-character result as `AzerothCore database login` with your Debian hostname and the username `acore`. Replace `YOUR_DATABASE_PASSWORD` below with that result before pasting the block at `mysql>`. Keep the single quotes.
 
 ~~~sql
 CREATE USER 'acore'@'127.0.0.1' IDENTIFIED BY 'YOUR_DATABASE_PASSWORD';
+
+CREATE DATABASE acore_auth DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE acore_characters DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE acore_world DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE acore_playerbots DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ~~~
 
-Check for `Query OK` after each grant before moving to the next.
+Look for five `Query OK` responses. MySQL can continue after an error in a pasted block. If you see an error, check what exists using the two queries above before continuing.
 
-~~~sql
-GRANT ALL PRIVILEGES ON acore_auth.* TO 'acore'@'127.0.0.1';
-~~~
-
-~~~sql
-GRANT ALL PRIVILEGES ON acore_characters.* TO 'acore'@'127.0.0.1';
-~~~
-
-~~~sql
-GRANT ALL PRIVILEGES ON acore_world.* TO 'acore'@'127.0.0.1';
-~~~
+Once the login and all four databases exist, allow the local login to manage each database.
 
 ~~~sql
-GRANT ALL PRIVILEGES ON acore_playerbots.* TO 'acore'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON `acore\_auth`.* TO 'acore'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON `acore\_characters`.* TO 'acore'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON `acore\_world`.* TO 'acore'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON `acore\_playerbots`.* TO 'acore'@'127.0.0.1';
 ~~~
+
+Expect four `Query OK` responses. If a grant reports an error, resolve it before testing the login.
+
+<details>
+<summary>Resume a setup you started on this VM</summary>
+
+Use the two read-only queries above to identify what exists. If the results include an unfamiliar database or account, pause and confirm which Debian machine you’re connected to.
+
+For your own partial setup, run only the missing `CREATE` lines. If the local login already exists, keep its saved password. If only the login is missing, generate and save its password before creating it.
+
+Once the four databases and the login at `127.0.0.1` exist, repeat the four grants. Continue with the login check below.
+
+</details>
 
 ### Test the game server’s database login
 
@@ -419,7 +381,7 @@ WORLD: World Initialized In 1 Minutes 15 Seconds
 AC> PlayerbotWorldThreadProcessor initialized
 ~~~
 
-The time will vary. The second line confirms that Playerbots started. If the console returns to Bash before you see these messages, save the first error before trying again.
+The second line confirms that Playerbots started. If the console returns to Bash before you see these messages, save the first error before trying again.
 
 ### Check it worked
 
@@ -431,13 +393,13 @@ ps -C authserver,worldserver -o user:16,pid,comm
 sudo ss -ltnp '( sport = :3724 or sport = :8085 )'
 ~~~
 
-Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TCP listeners on ports `3724` and `8085`. If you want to see the world console again, run `sudo -u azerothcore -H tmux attach -t wow-world` from the Debian SSH session.
+Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TCP listeners on ports `3724` and `8085`. If you want to see the world console again, run `sudo -u azerothcore -H tmux attach -t wow-world` from the SSH terminal.
 
 ## If a step fails
 
 | Symptom | What to check |
 | --- | --- |
-| APT cannot find MySQL 8.4 or reports a signing error | Check the signing key fingerprint and the source fields in **Add the MySQL 8.4 LTS repository**. Save the output of `sudo apt-get update --error-on=any` and `apt-cache policy mysql-server libmysqlclient-dev`. Resolve the repository error before installing packages. |
+| APT cannot find MySQL 8.4 or reports a signing error | If you installed Oracle’s setup package, run `sudo dpkg-reconfigure mysql-apt-config` and select `mysql-8.4-lts` again. For a signing error, check Oracle’s current setup package. Save the output of `sudo apt-get update --error-on=any` and `apt-cache policy mysql-server libmysqlclient-dev`. Resolve the repository error before installing packages. |
 | MySQL fails to start after the configuration edit | Run `sudo journalctl -u mysql -n 40 --no-pager` in the SSH terminal. If the first error names an unknown option, check its spelling and that it sits under `[mysqld]`. Correct the line and retry the restart. |
 | The compiler is killed | Check free disk space and available RAM. If Debian ran out of memory, retry the build with `--parallel 1` using the same build directory. |
 | The server reports `Access denied` or `Unknown database` | Repeat the TCP login check in step 6. Verify the corresponding database name and all live connection settings. Remove passwords before sharing output. |
@@ -465,4 +427,6 @@ Once the process, port, and console checks pass, continue to [Connect the Window
 
 ## Sources
 
+- [Oracle’s MySQL APT setup and local administrator login](https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html)
+- [MySQL database grants](https://dev.mysql.com/doc/refman/8.4/en/grant.html)
 - [Pinned configuration helper](https://github.com/x1nd3ra/server-lab/blob/01ee2027f97d3bf12ba34582c9deb9d2202065d6/scripts/wow/wow-configure.py)
