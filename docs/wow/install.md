@@ -361,7 +361,9 @@ ls -l authserver.conf worldserver.conf modules/playerbots.conf
 
 Look for `-rw-------` and owner `azerothcore` on all three lines.
 
-### Edit the login server
+### Set the MySQL password for the login server
+
+The template already has the correct address, port, username and database name. Its password field defaults to `acore`. Step 6 creates that MySQL login with a generated password, so replace the password field to match. If this file already uses your saved password, skip to the world server.
 
 Open each file with its own Nano command. Finish and close the current file before opening the next one.
 
@@ -381,19 +383,20 @@ LoginDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_auth"
 
 Press Ctrl+O, then Enter to save under the current filename. Press Ctrl+X to return to the service account’s shell. Use the same search and save keys for the next two files.
 
-### Edit the world server
+### Set the MySQL password for the world server
+
+If all three database lines already use your saved password, skip to Playerbots. The template’s `DataDir = "."` works here because step 8 starts `worldserver` in the same `bin` directory where step 5 places the game data.
 
 ~~~bash
 nano worldserver.conf
 ~~~
 
-Find each setting separately and edit it where it already appears. Use the same saved password on the first three lines. The last line points to the game data you installed in step 5.
+Find the three database settings. Replace the password field wherever it differs from the password saved in step 6.
 
 ~~~ini
 LoginDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_auth"
 WorldDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_world"
 CharacterDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_characters"
-DataDir = "/opt/azerothcore/env/dist/bin"
 ~~~
 
 Save and exit Nano before opening the module settings.
