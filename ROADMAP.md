@@ -17,8 +17,9 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 - [ ] Test the proposed VM settings in a clean Debian 13 amd64 guest. Record any unavailable toggles and whether the settings differ between Intel and AMD hosts.
 - [ ] Test bridged networking on a trusted home LAN. Choose the Windows adapter actually connected to the LAN, keep the guest MAC fixed, and reserve an IPv4 address in the router's DHCP settings. Confirm the reservation survives a cold boot. Record Ethernet and Wi-Fi results separately.
 - [ ] Confirm SSH and sudo from Windows, including password login and the optional key setup, then log in and enter the realm from a second LAN PC. Confirm that the client and realm settings use the guest LAN IP and that MySQL still listens on loopback.
-- [ ] Lead with NAT for same-PC play and one concrete Windows command, `ssh -p 2222 YOUR_USER@127.0.0.1`. Signpost bridged networking for LAN play. Password login completes the walkthrough. SSH keys are optional.
-- [ ] Describe 4 vCPUs, 8 GB RAM and an 80 GB virtual disk as the allocation used successfully in four drills. Record other hardware settings individually. Minimum and recommended hardware remain open.
+- [x] Lead with NAT for same-PC play and one concrete Windows command, `ssh -p 2222 YOUR_USER@127.0.0.1`. Signpost bridged networking for LAN play. Password login completes the walkthrough. SSH keys are optional.
+- [x] Identify 4 vCPUs, 8 GB RAM and an 80 GB disk as the allocation used in four drills.
+- [ ] Assess the proposed 40 GB disk using the three `df -h /` readings in coverage. Record other hardware settings individually.
 - [ ] Write a dedicated hardware guide covering boot media, disk selection, headless Debian, LAN access, and SSH with optional key setup. Join the common install at the SSH and sudo checkpoint.
 
 ## 2. Re-run the installation from a blank VM
@@ -41,8 +42,9 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 
 ## 4. Operations and follow-up chapters
 
-- [ ] Document the update cycle, including pre-update backup, core and module revisions, rebuild, template review, database updates, and recovery.
-- [ ] Document stable addressing, headless operation, Windows file access, and GUI database access through SSH. Evaluate optional boot-time startup with systemd separately.
+- [ ] Complete the update cycle around the existing [update safety steps](docs/wow/updates.md). Add the revision check, source update for core and installed modules, rebuild, database update on startup, and return-to-play check.
+- [x] Document saved WinSCP and HeidiSQL connections over SSH and stable LAN addressing in [Windows access](docs/debian/windows-access.md).
+- [ ] Document starting a headless VM and reconnecting after reboot. Evaluate optional boot-time startup with systemd separately.
 - [ ] Add game administration and Playerbots coverage, including GM accounts, chat and console commands, party strategies, and a separate bot-load test.
 - [ ] Add optional modules, client addons, and customization after documenting compatibility checks and rollback. Track raw SQL and single-character exports separately.
 - [ ] Reconcile the coverage page with each test run. Produce the video walkthrough after the written route is stable.
@@ -69,7 +71,7 @@ Source names: **QoL** is `docs/reference/original-guides/qol guide.txt`. **Tools
 - [x] **Midnight Commander setup.** Document installation, Nano, the Debian wrapper, and panel preferences. [Terminal preparation](docs/debian/terminal-prep.md#midnight-commander)
 - [x] **Midnight Commander keys.** Document navigation, search, file operations, and terminal fallback. [Keyboard shortcuts](docs/debian/terminal-prep.md#keyboard-shortcuts)
 - [ ] **Open decision: `mc` and the service account.** Files under `/opt/azerothcore` belong to `azerothcore`, so `mc` as your own user may not edit them. Decide whether the page shows `sudo -u azerothcore -H mc` or leaves `mc` for your own files. Needs a test on Debian.
-- [ ] **Other tools.** `htop`, `ncdu`, `fastfetch`, `tree`, `lsof`, `ss`, `journalctl`, `systemctl`. The old page had a section for each. Decide which belong in terminal-prep and which in the troubleshooting tables. Source: Tools §3 to §8.
+- [ ] **Other tools.** Terminal preparation covers `htop`, `ncdu`, `tree`, `ss`, `journalctl` and `systemctl`. Review `fastfetch` and `lsof` and decide whether the existing tool examples need more detail. Decide which belong in terminal-prep and which in the troubleshooting tables. Source: Tools §3 to §8.
 
 ### Shortcut commands (new page, suggested `docs/wow/commands.md`)
 
