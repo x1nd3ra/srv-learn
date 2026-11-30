@@ -327,20 +327,104 @@ Expect the four `acore_` databases in the list. MySQL also shows system database
 
 ## 7. Set the server configuration
 
-Run the configuration helper before starting the server. It creates the three live files from the installed templates and sets the database connections, the data path, and the initial bot population. If the files exist, it preserves the other settings.
+The three `.conf.dist` files are templates. The server reads the matching `.conf` files. Create those working copies first, then edit one file at a time.
 
-This block downloads the helper at a fixed revision and runs it only after the download succeeds. At `AzerothCore database password:`, paste the password from step 6. The prompt keeps it hidden. If `sudo` asks for a password first, use your Debian login password.
+### Create private working copies
+
+In the SSH terminal, open a shell as the service account. You’ll stay in this shell for all three edits.
 
 ~~~bash
-(
-  wow_config_script=$(mktemp) || exit 1
-  trap 'rm -f "$wow_config_script"' EXIT
-  wget -O "$wow_config_script" https://raw.githubusercontent.com/x1nd3ra/server-lab/01ee2027f97d3bf12ba34582c9deb9d2202065d6/scripts/wow/wow-configure.py &&
-  sudo -u azerothcore -H python3 - < "$wow_config_script"
-)
+sudo -u azerothcore -H bash
 ~~~
 
-Look for three `Configured` lines. The helper checks each setting before replacing files, keeps database update settings, and makes the resulting files private to the service account. Random bots start disabled and you can still invite a party bot. If a template is missing, check the installed files in step 4.
+Move to the installed settings directory.
+
+~~~bash
+cd /opt/azerothcore/env/dist/etc && pwd
+~~~
+
+Once you see `/opt/azerothcore/env/dist/etc`, paste the next block together. The copies start private. Existing files keep their contents, and the final command restricts access to their owner.
+
+~~~bash
+umask 077 &&
+  cp --update=none authserver.conf.dist authserver.conf &&
+  cp --update=none worldserver.conf.dist worldserver.conf &&
+  cp --update=none modules/playerbots.conf.dist modules/playerbots.conf &&
+  chmod 600 authserver.conf worldserver.conf modules/playerbots.conf
+~~~
+
+Silence is normal. If a template is missing, stop and repeat the [installed file check](#4-build-and-install-the-programs). Otherwise, check the working copies before entering a password.
+
+~~~bash
+ls -l authserver.conf worldserver.conf modules/playerbots.conf
+~~~
+
+Look for `-rw-------` and owner `azerothcore` on all three lines.
+
+### Edit the login server
+
+Open each file with its own Nano command. Finish and close the current file before opening the next one.
+
+~~~bash
+nano authserver.conf
+~~~
+
+In Nano, press Ctrl+F, type the setting name and press Enter. Find the active assignment (a line without a leading `#`). If the first match is a comment, press Alt+F to find the next one.
+
+A database connection has the form `"127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;DATABASE_NAME"`. Each example below supplies the database name. Replace `YOUR_DATABASE_PASSWORD` inside Nano with the password saved under `AzerothCore database login` in step 6. Keep the quotes and semicolons.
+
+Set this existing line in `authserver.conf`. The password is visible while you edit, so keep the screen private.
+
+~~~ini
+LoginDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_auth"
+~~~
+
+Press Ctrl+O, then Enter to save under the current filename. Press Ctrl+X to return to the service account’s shell. Use the same search and save keys for the next two files.
+
+### Edit the world server
+
+~~~bash
+nano worldserver.conf
+~~~
+
+Find each setting separately and edit it where it already appears. Use the same saved password on the first three lines. The last line points to the game data you installed in step 5.
+
+~~~ini
+LoginDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_auth"
+WorldDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_world"
+CharacterDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_characters"
+DataDir = "/opt/azerothcore/env/dist/bin"
+~~~
+
+Save and exit Nano before opening the module settings.
+
+### Edit Playerbots for the first start
+
+~~~bash
+nano modules/playerbots.conf
+~~~
+
+Find each of these five settings and set its value in place. Replace the password placeholder on the database line.
+
+~~~ini
+PlayerbotsDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_playerbots"
+Playerbots.Enabled = 1
+Playerbots.RandomBotAutologin = 0
+Playerbots.MinRandomBots = 0
+Playerbots.MaxRandomBots = 0
+~~~
+
+This first-start profile enables the module and leaves automatic random-bot population off. You can still invite a party bot in first play. Later, reopen this file in Nano to tune the population for your machine.
+
+If a name is missing, check the matching installed `.conf.dist` file and your [recorded source revisions](#record-the-source-revisions) before adding a setting. Leave the database updater settings as installed.
+
+Save and exit Nano. At the service account’s shell prompt, return to your regular SSH login.
+
+~~~bash
+exit
+~~~
+
+You can pause here with the three files saved and both server programs stopped. Resume at step 8 in the SSH terminal as your regular Debian user.
 
 ## 8. Start the server and check Playerbots
 
@@ -429,4 +513,6 @@ Once the process, port, and console checks pass, continue to [Connect the Window
 
 - [Oracle’s MySQL APT setup and local administrator login](https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html)
 - [MySQL database grants](https://dev.mysql.com/doc/refman/8.4/en/grant.html)
-- [Pinned configuration helper](https://github.com/x1nd3ra/server-lab/blob/01ee2027f97d3bf12ba34582c9deb9d2202065d6/scripts/wow/wow-configure.py)
+- [authserver.conf.dist at the recorded revision](https://github.com/mod-playerbots/azerothcore-wotlk/blob/be923cbc45c3f1fab657f91d51fda999f6b81cc5/src/server/apps/authserver/authserver.conf.dist)
+- [worldserver.conf.dist at the recorded revision](https://github.com/mod-playerbots/azerothcore-wotlk/blob/be923cbc45c3f1fab657f91d51fda999f6b81cc5/src/server/apps/worldserver/worldserver.conf.dist)
+- [playerbots.conf.dist at the recorded revision](https://github.com/mod-playerbots/mod-playerbots/blob/63a27bf038a2215dc96d82b6a4b5027d4e8e9273/conf/playerbots.conf.dist)
