@@ -272,16 +272,10 @@ On a fresh installation, both results say `Empty set`. If either result contains
 
 ### Create the login and databases
 
-At `mysql>`, generate a password made of letters and digits. These characters also fit in the server configuration in step 7.
+At `mysql>`, create the local application login and the four databases. This walkthrough uses the username and password `acore` from the server templates. Keep MySQL bound to loopback as configured in step 2.
 
 ~~~sql
-SELECT HEX(RANDOM_BYTES(24)) AS acore_password;
-~~~
-
-Save the 48-character result as `AzerothCore database login` with your Debian hostname and the username `acore`. Replace `YOUR_DATABASE_PASSWORD` below with that result before pasting the block at `mysql>`. Keep the single quotes.
-
-~~~sql
-CREATE USER 'acore'@'127.0.0.1' IDENTIFIED BY 'YOUR_DATABASE_PASSWORD';
+CREATE USER 'acore'@'127.0.0.1' IDENTIFIED BY 'acore';
 
 CREATE DATABASE acore_auth DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE acore_characters DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -307,7 +301,7 @@ Expect four `Query OK` responses. If a grant reports an error, resolve it before
 
 Use the two read-only queries above to identify what exists. If the results include an unfamiliar database or account, pause and confirm which Debian machine you’re connected to.
 
-For your own partial setup, run only the missing `CREATE` lines. If the local login already exists, keep its saved password. If only the login is missing, generate and save its password before creating it.
+For your own partial setup, run only the missing `CREATE` lines. If the local login already exists, keep its current password and use it for the login check. If the login is missing, run the `CREATE USER` line above.
 
 Once the four databases and the login at `127.0.0.1` exist, repeat the four grants. Continue with the login check below.
 
@@ -317,7 +311,7 @@ Once the four databases and the login at `127.0.0.1` exist, repeat the four gran
 
 At `mysql>`, enter `EXIT;` to return to the SSH terminal.
 
-Test the login the server will use. At `Enter password:`, paste the saved database password and press Enter. Nothing appears while you type or paste it.
+Test the login the server will use. At `Enter password:`, type `acore`, or use the existing password if you previously chose a different one and press Enter. Nothing appears while you type or paste it.
 
 ~~~bash
 mysql --host=127.0.0.1 --port=3306 --user=acore --password -e 'SHOW DATABASES;'
@@ -353,7 +347,7 @@ umask 077 &&
   chmod 600 authserver.conf worldserver.conf modules/playerbots.conf
 ~~~
 
-Silence is normal. If a template is missing, stop and repeat the [installed file check](#4-build-and-install-the-programs). Otherwise, check the working copies before entering a password.
+Silence is normal. If a template is missing, stop and repeat the [installed file check](#4-build-and-install-the-programs). Otherwise, check the working copies before editing Playerbots.
 
 ~~~bash
 ls -l authserver.conf worldserver.conf modules/playerbots.conf
@@ -361,45 +355,7 @@ ls -l authserver.conf worldserver.conf modules/playerbots.conf
 
 Look for `-rw-------` and owner `azerothcore` on all three lines.
 
-### Set the MySQL password for the login server
-
-The template already has the correct address, port, username and database name. Its password field defaults to `acore`. Step 6 creates that MySQL login with a generated password, so replace the password field to match. If this file already uses your saved password, skip to the world server.
-
-Open each file with its own Nano command. Finish and close the current file before opening the next one.
-
-~~~bash
-nano authserver.conf
-~~~
-
-In Nano, press Ctrl+F, type the setting name and press Enter. Find the active assignment (a line without a leading `#`). If the first match is a comment, press Alt+F to find the next one.
-
-A database connection has the form `"127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;DATABASE_NAME"`. Each example below supplies the database name. Replace `YOUR_DATABASE_PASSWORD` inside Nano with the password saved under `AzerothCore database login` in step 6. Keep the quotes and semicolons.
-
-Set this existing line in `authserver.conf`. The password is visible while you edit, so keep the screen private.
-
-~~~ini
-LoginDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_auth"
-~~~
-
-Press Ctrl+O, then Enter to save under the current filename. Press Ctrl+X to return to the service account’s shell. Use the same search and save keys for the next two files.
-
-### Set the MySQL password for the world server
-
-If all three database lines already use your saved password, skip to Playerbots. The template’s `DataDir = "."` works here because step 8 starts `worldserver` in the same `bin` directory where step 5 places the game data.
-
-~~~bash
-nano worldserver.conf
-~~~
-
-Find the three database settings. Replace the password field wherever it differs from the password saved in step 6.
-
-~~~ini
-LoginDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_auth"
-WorldDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_world"
-CharacterDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_characters"
-~~~
-
-Save and exit Nano before opening the module settings.
+The copied templates already use the login from step 6. Continue to Playerbots. If you kept a different MySQL password from an earlier setup, see [Use an existing database password](#use-an-existing-database-password) first.
 
 ### Edit Playerbots for the first start
 
@@ -407,10 +363,9 @@ Save and exit Nano before opening the module settings.
 nano modules/playerbots.conf
 ~~~
 
-Find each of these five settings and set its value in place. Replace the password placeholder on the database line.
+Press Ctrl+F, type a setting name, then press Enter to find it. If the first match is a comment, press Alt+F for the next match. Set each value on its active line.
 
 ~~~ini
-PlayerbotsDatabaseInfo = "127.0.0.1;3306;acore;YOUR_DATABASE_PASSWORD;acore_playerbots"
 Playerbots.Enabled = 1
 Playerbots.RandomBotAutologin = 0
 Playerbots.MinRandomBots = 0
@@ -421,7 +376,7 @@ This first-start profile enables the module and leaves automatic random-bot popu
 
 If a name is missing, check the matching installed `.conf.dist` file and your [recorded source revisions](#record-the-source-revisions) before adding a setting. Leave the database updater settings as installed.
 
-Save and exit Nano. At the service account’s shell prompt, return to your regular SSH login.
+Press Ctrl+O, then Enter to save. Press Ctrl+X to exit Nano. At the service account’s shell prompt, return to your regular SSH login.
 
 ~~~bash
 exit
@@ -511,6 +466,18 @@ Save the command, the first error, the Debian and MySQL versions, and both sourc
 ## Next step
 
 Once the process, port, and console checks pass, continue to [Connect the Windows client and enter the realm](first-play.md).
+
+### Use an existing database password
+
+If your local MySQL login already uses a custom password, keep it. In step 7, while in the service account shell in the configuration directory, open each file in Nano. Replace only the fourth field in each matching database connection line with your existing password.
+
+| File | Settings |
+| --- | --- |
+| `authserver.conf` | `LoginDatabaseInfo` |
+| `worldserver.conf` | `LoginDatabaseInfo`, `WorldDatabaseInfo`, `CharacterDatabaseInfo` |
+| `modules/playerbots.conf` | `PlayerbotsDatabaseInfo` |
+
+Save and close each file, then continue with step 7.
 
 ## Sources
 

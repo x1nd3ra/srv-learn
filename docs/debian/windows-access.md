@@ -45,11 +45,11 @@ Start here once the [database login check](../wow/install.md#6-create-the-four-d
 
 On Windows, open [HeidiSQL](https://www.heidisql.com/download.php). In the session manager, choose **New**, name the session `Realm databases`, and select the MariaDB/MySQL network type that includes **SSH tunnel**.
 
-Fill in the two tabs. On a practice VM, use the saved `AzerothCore database login` for the first row. For routine browsing on a live realm, use a MySQL account with read access to the databases you need.
+Fill in the two tabs. On a practice VM, use `acore` as the MySQL username and password in the first row. For routine browsing on a live realm, use a MySQL account with read access to the databases you need.
 
 | Tab | Host and port | Username and password |
 | --- | --- | --- |
-| **Settings** | `127.0.0.1`, port `3306` | MySQL username (on the practice VM, `acore`) and its database password |
+| **Settings** | `127.0.0.1`, port `3306` | MySQL username (on the practice VM, `acore`) and its password |
 | **SSH tunnel** | SSH host and port from the table at the top | Regular Debian username and Debian login password |
 
 On **SSH tunnel**, use the supplied SSH client (`plink.exe` in the Windows installer) and set **Local port** to `3307`. This port belongs to HeidiSQL on Windows. Leave the database port on **Settings** at `3306`.

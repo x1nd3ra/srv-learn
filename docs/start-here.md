@@ -21,7 +21,6 @@ Save each password or passphrase in a password manager as you create it. Include
 | Debian login | Debian hostname, username, and password. This is also the password you use when `sudo` asks for one. |
 | Windows SSH key | Debian hostname, the private key's filename on Windows, and its passphrase. Keep a protected backup of the private key itself. |
 | MySQL administrator | Record `sudo mysql` as the access method if you leave the MySQL root password blank. If you set a password, save it under a separate MySQL root entry. |
-| AzerothCore database login | Debian hostname, MySQL username `acore`, and its generated password. |
 
 Keep the password manager accessible from Windows while Debian is offline. Keep secrets out of terminal transcripts, screenshots you share, and repository files.
 

@@ -101,14 +101,19 @@ Source names: **QoL** is `docs/reference/original-guides/qol guide.txt`. **Tools
 - [x] [Security boundaries](docs/debian/windows-access.md#3-keep-the-lan-address-stable).
 - [x] [HeidiSQL through SSH](docs/debian/windows-access.md#2-connect-heidisql-through-ssh).
 
-## Scripts and `server-lab`
+## Scripts and documentation status
 
-- [ ] **Shared script library.** Create `lib/bash/ui.sh` (colours, headings, status words) and `lib/bash/common.sh` (paths, prerequisite checks, environment). Respect `NO_COLOR`, a non-terminal output and `TERM=dumb`. Colour is only a hint, and every message still says what it means in words. Scripts load the library from their own location, not from a fixed path. The library must not take on game logic such as update, database or config handling, and it must stay smaller than the scripts it serves. Today only `wow-restore.sh` has colours, so move those first and test that nothing else changes.
-- [ ] **No hardcoding, no tricky methods.** This is a rule for every script, in STYLE.md section 13. No module names, no fixed paths, ports or counts. Values that differ between sites go in one settings block with defaults. A trick needs a comment that says why it is there.
-- [ ] **Remaining hardcoded items found in the review.** Database names in `wow-backup.sh` and `wow-restore.sh` (including `acore_playerbots`) must come from one explicit, overridable list in the settings block used by both scripts, and a test on a real MySQL server. The legacy `wow-start.sh` should be retired. The defaults in `wow-config-*.sh` still use the old home-folder layout. Details: script fix notes in the feedback for the writing assistant.
-- [ ] **Decide where script rules live.** `server-lab` has no AGENTS.md or STYLE.md, so an agent that only opens that repository does not see the rules. Choose one: a short pointer file in `server-lab`, or copy STYLE.md section 13 there.
+The [script command reference](https://github.com/x1nd3ra/server-lab/blob/35cd159e60c597a162714ed3164c9aab774f08ca/scripts/wow/README.md) lists the commands on server-lab main.
 
-The maintainer is checking the patch on a Debian VM. Preserve user-defined shortcuts on re-source. The branch author is handling the `wow-pb` cleanup fix.
+| Area | Landed | Pending |
+| --- | --- | --- |
+| Installation and first play | VirtualBox, SSH, MySQL, build, manual configuration, and first login. The local database login matches the templates. | Fresh VM run, second-PC play, disk measurements and population tuning. |
+| Daily operation | Manual guide and game accounts. Scripts provide start, stop, separate auth/world starts, console access, `wow-status` and `wow-help`. | Verify the current shortcuts on Debian and link the command reference from the public guide. |
+| Build, updates and config | Build helpers, Git module discovery, preview commands, config lookup and installed merge/reset/revert wrappers. | Complete the update walkthrough and verify startup after updates. Preview fetches changes without applying them. |
+| Archives | Backup/restore chapter, shared overridable Standard and Full lists and provenance lookup under the source checkout. | Check the current scripts against disposable MySQL and recover a character. Refresh the public guide’s pinned script instructions once verified. |
+| Shared Bash UI | Restore has terminal-aware colours. | Confirm where shared UI work landed before marking it complete on main. A common helper library remains open. |
+
+See [coverage](docs/coverage.md) for live results. Apply the [script rules](STYLE.md#13-scripts) to new work. The scripts repository still needs a decision on a pointer or local copy of those rules.
 
 ## Review cadence
 
