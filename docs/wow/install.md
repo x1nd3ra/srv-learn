@@ -135,6 +135,41 @@ sudo mysql -e 'SELECT @@GLOBAL.log_bin AS binary_logging;'
 
 Expect `active`, `127.0.0.1:3306`, and `binary_logging` equal to `0` with logging disabled (or `1` if you kept it enabled). If MySQL's optional X Protocol port `33060` is present, it should also use loopback. Stop here if either MySQL port listens on all interfaces or the service fails to start.
 
+### Install the server shortcuts
+
+In the SSH terminal as your regular Debian user, clone the tools into your home directory and select the revision used by this guide.
+
+~~~bash
+git clone https://github.com/x1nd3ra/server-lab.git "$HOME/server-lab" &&
+  git -C "$HOME/server-lab" switch --detach 35cd159e60c597a162714ed3164c9aab774f08ca
+~~~
+
+If you already have that checkout, check its revision with `git -C "$HOME/server-lab" rev-parse HEAD` before continuing.
+
+Install the archive and configuration scripts together.
+
+~~~bash
+sudo install -d -o root -g root -m 0755 /usr/local/lib/server-lab/wow &&
+  sudo install -o root -g root -m 0644 \
+    "$HOME"/server-lab/scripts/wow/wow-{archive-settings,backup,restore,config-update,config-overwrite,config-revert}.sh \
+    /usr/local/lib/server-lab/wow/
+~~~
+
+Load the shortcuts in your current SSH session and open their reference.
+
+~~~bash
+source "$HOME/server-lab/scripts/wow/acore-admin.bash" &&
+  wow-help
+~~~
+
+To load them automatically whenever you connect, open `nano ~/.bashrc` and add this line once at the end. Save with Ctrl+O, press Enter, then exit with Ctrl+X.
+
+~~~bash
+source "$HOME/server-lab/scripts/wow/acore-admin.bash"
+~~~
+
+If a later SSH session reports `command not found` for a `wow-*` command, run that source line again. Use `wow-help` whenever you need to look up a command.
+
 ## 3. Create the service account and get the source
 
 The `azerothcore` service account owns the server files and runs both programs. You keep signing in as your regular user. If either directory or the account already exists, check that you are on the intended fresh Debian machine before continuing.
@@ -430,12 +465,10 @@ The second line confirms that Playerbots started. If the console returns to Bash
 Detach with `Ctrl+B`, then `D`. The server keeps running while you check both processes from the SSH terminal.
 
 ~~~bash
-sudo -u azerothcore -H tmux list-sessions
-ps -C authserver,worldserver -o user:16,pid,comm
-sudo ss -ltnp '( sport = :3724 or sport = :8085 )'
+wow-status
 ~~~
 
-Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TCP listeners on ports `3724` and `8085`. If you want to see the world console again, run `sudo -u azerothcore -H tmux attach -t wow-world` from the SSH terminal.
+Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TCP listeners on ports `3724` and `8085`. Before your first backup, the backup directory can be absent and its status can show `unknown`. If you want to see the world console again, run `wow-world` from the SSH terminal.
 
 ## If a step fails
 

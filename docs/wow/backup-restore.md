@@ -21,29 +21,9 @@ With the tools installed and both game processes stopped, run `wow-backup-full`,
 
 ## 1. Install the archive tools
 
-Use a separate checkout for these archive tools. This keeps any existing scripts branch in its own directory.
+Use the [shortcut setup in the installation guide](install.md#install-the-server-shortcuts) on each machine where you run backups or restores. It installs the matching archive scripts and their shared settings.
 
-~~~bash
-git clone https://github.com/x1nd3ra/server-lab.git "$HOME/server-lab-archive-tools" &&
-  git -C "$HOME/server-lab-archive-tools" switch --detach 01ee2027f97d3bf12ba34582c9deb9d2202065d6
-~~~
-
-If that folder already exists, run `git -C "$HOME/server-lab-archive-tools" rev-parse HEAD`. Continue when it prints the revision above.
-
-Install the two scripts together so the restore tool can call its matching backup tool.
-
-~~~bash
-sudo install -d -o root -g root -m 0755 /usr/local/lib/server-lab/wow &&
-  sudo install -o root -g root -m 0644 "$HOME"/server-lab-archive-tools/scripts/wow/wow-{backup,restore}.sh /usr/local/lib/server-lab/wow/
-~~~
-
-Load the commands in your SSH terminal.
-
-~~~bash
-source "$HOME/server-lab-archive-tools/scripts/wow/acore-admin.bash"
-~~~
-
-Run `type -t wow-backup-full` and look for `function`. Source the same file again in a new SSH terminal if needed. When moving to a reviewed newer release, refresh both installed scripts and load the matching functions together.
+In your regular SSH terminal, run `wow-help` and look for `wow-backup-full` and `wow-restore`.
 
 ## 2. Make the first Full backup
 
@@ -155,4 +135,4 @@ Keep the verified off-host copy and its source revisions. Use [update and recove
 
 ## Sources
 
-- [Archive scripts and installation paths](https://github.com/x1nd3ra/server-lab/tree/01ee2027f97d3bf12ba34582c9deb9d2202065d6/scripts/wow)
+- [Archive scripts and installation paths](https://github.com/x1nd3ra/server-lab/tree/35cd159e60c597a162714ed3164c9aab774f08ca/scripts/wow)

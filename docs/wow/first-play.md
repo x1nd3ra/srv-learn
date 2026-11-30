@@ -31,23 +31,13 @@ The login server sends the player a realm address from the `acore_auth.realmlist
 
 **Warning** Stopping the game processes disconnects players. Finish any session before stopping them.
 
-If the processes are still running, attach to `wow-world` from the **Debian SSH session**.
+From your regular SSH terminal, stop both servers.
 
 ~~~bash
-sudo -u azerothcore -H tmux attach -t wow-world
+wow-stop
 ~~~
 
-At the **worldserver console**, enter the following. Wait for the Bash prompt to return. Detach with `Ctrl+B`, then `D`.
-
-~~~text
-server shutdown 0
-~~~
-
-Back in the **Debian SSH session**, attach to `wow-auth`. Press `Ctrl+C` while `authserver` is running, wait for the Bash prompt, then detach with `Ctrl+B`, then `D`.
-
-~~~bash
-sudo -u azerothcore -H tmux attach -t wow-auth
-~~~
+Wait for confirmation that both processes stopped. If you started the servers in the interactive shells from installation step 8, those shells stay open. Use `wow-world` and `wow-auth` one at a time and type `exit` at each stopped shell prompt. Each exit returns you to SSH. If a console no longer exists, continue.
 
 Open MySQL from the **Debian SSH session**. If you set a MySQL root password during installation, add `-p` and enter it when prompted.
 
@@ -78,37 +68,19 @@ EXIT;
 
 ## 3. Restart the processes and create a game account
 
-Stopping a program in step 2 leaves its tmux session open. You can return to the same shell to start it again. If you rebooted Debian, the sessions are gone. In that case, follow the [first-start commands](install.md#8-start-the-server-and-check-playerbots) for both programs, then return here to create your account.
-
-From the **Debian SSH prompt**, reopen the login console.
+From the SSH terminal, start both servers.
 
 ~~~bash
-sudo -u azerothcore -H tmux attach -t wow-auth
+wow-start
 ~~~
 
-At the **Bash prompt inside `wow-auth`**, start the login server:
+After launch, run `wow-status` and look for both processes and their listeners. Open the world console to watch for `World Initialized In` and `PlayerbotWorldThreadProcessor initialized`.
 
 ~~~bash
-./authserver --config /opt/azerothcore/env/dist/etc/authserver.conf
+wow-world
 ~~~
 
-If the login server is already running, skip its start command. Once it is running, press `Ctrl+B`, release it, then press `D` to return to SSH.
-
-From the **Debian SSH prompt**, reopen the world console:
-
-~~~bash
-sudo -u azerothcore -H tmux attach -t wow-world
-~~~
-
-At the **Bash prompt inside `wow-world`**, start the world server:
-
-~~~bash
-./worldserver --config /opt/azerothcore/env/dist/etc/worldserver.conf
-~~~
-
-If the world server is already running, skip its start command. Wait for `World Initialized In` and `PlayerbotWorldThreadProcessor initialized`, then stay in the world console for the next command.
-
-If tmux reports a session is missing, recreate it using the corresponding [first-start commands](install.md#8-start-the-server-and-check-playerbots). If `new-session` reports `duplicate session`, the session already exists. Use `attach` as shown above.
+If startup fails, use the [interactive first-start steps](install.md#8-start-the-server-and-check-playerbots) to read the error. If the shortcut reports an idle first-start shell, exit that stopped shell and retry.
 
 ### Create your game account
 
