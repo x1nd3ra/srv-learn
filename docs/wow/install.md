@@ -208,7 +208,11 @@ If Git reports a missing directory, check the output of the corresponding clone 
 
 ## 4. Build and install the programs
 
-CMake reads from `src`, builds in `build`, and installs the programs and configuration templates in `env/dist`.
+### Configure the first build
+
+Run this command to prepare the build. CMake reads the source in `src` and writes the build instructions and saved settings to `build`. This selects Clang, a Release build, scripts and modules built into the programs, and `env/dist` as the install destination.
+
+The first configuration creates `build/CMakeCache.txt`. The shortcuts need that file. For later builds, use `wow-build` to reuse compiled files where possible or `wow-compile` to clean and rebuild from the saved settings.
 
 ~~~bash
 sudo -u azerothcore -H cmake -S /opt/azerothcore/src -B /opt/azerothcore/build \
@@ -221,7 +225,9 @@ sudo -u azerothcore -H cmake -S /opt/azerothcore/src -B /opt/azerothcore/build \
 
 Look for `Configuring done` and `Generating done`. Check that the module list includes `mod-playerbots` before compiling. The static settings build the scripts and module into the server programs. [AzerothCore Linux build instructions](https://www.azerothcore.org/wiki/linux-core-installation)
 
-Once CMake lists `mod-playerbots`, start the build. Keep the SSH window open. Allow two hours or more on a VM, and expect progress to stay on one line while a large file compiles. Two parallel jobs limit how much memory the compiler uses at once.
+### Compile and install
+
+Once CMake lists `mod-playerbots`, start the build. The first command compiles the programs. If compilation succeeds, the second installs them and their configuration templates in `env/dist`. Keep the SSH window open. Allow two hours or more on a VM, and expect progress to stay on one line while a large file compiles. Two parallel jobs limit how much memory the compiler uses at once.
 
 ~~~bash
 sudo -u azerothcore -H cmake --build /opt/azerothcore/build --parallel 2 &&
