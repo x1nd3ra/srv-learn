@@ -21,3 +21,5 @@ The Debian section starts with a Windows-hosted virtual machine. The dedicated-c
 Operational scripts and their tests live in [server-lab](https://github.com/x1nd3ra/server-lab). The walkthrough is in development. See [coverage and test status](docs/coverage.md) for verified checkpoints and pending work.
 
 See the [roadmap](ROADMAP.md) for the next work batches and their test checkpoints.
+
+After installation, [Understanding your server](docs/understanding-your-server.md) is an optional reference for the files, accounts, connections and recovery steps.

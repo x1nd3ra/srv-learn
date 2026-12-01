@@ -15,6 +15,10 @@ This page tracks the Debian 13 AzerothCore and Playerbots walkthrough. **Documen
 | Realm and Windows client | [Realm addresses, account creation, client configuration, and login checks](wow/first-play.md). Same-PC VirtualBox NAT and LAN addressing for bridged VMs and dedicated hosts are documented. | On the earlier same-PC NAT run, Windows reached both game ports. The maintainer reported entering the world in Shadowglen. Gameplay using the bridged VM’s LAN address and gameplay from a second PC are pending. |
 | First bot and first backup | The install starts with random bots disabled and the module enabled. | The maintainer reported adding a party bot on the earlier NAT VM. The command and expected result are in [first play](wow/first-play.md#5-invite-your-first-bot). The [backup chapter](wow/backup-restore.md) includes script installation. Verify a Full archive on the fresh VM. |
 
+### Manual configuration and shortcut startup
+
+The maintainer reported completing the build. The three live configs were owned by `azerothcore` with mode `600`. From the regular SSH login, `wow-start` submitted both launches and `wow-world` attached and detached. Status showed both processes running, their tmux sessions present, listeners on `3724` and `8085`, and MySQL active. The backup directory was absent. The root filesystem showed 12G used after startup. Intermediate disk readings, client login on this run and the first backup remain open.
+
 ## Next VM run
 
 Use the Debian 13 VM that passed the PuTTY reconnect test. Keep the bridge for a first test of gameplay at the VM’s LAN address. Record the route you actually use. Keep the existing 80 GB virtual disk for this run.

@@ -423,6 +423,8 @@ Press Ctrl+O, then Enter to save. Press Ctrl+X to exit Nano. At the service acco
 exit
 ~~~
 
+Check that your prompt shows your regular Debian username again. The `wow-*` shortcuts are loaded in that account’s shell.
+
 You can pause here with the three files saved and both server programs stopped. Resume at step 8 in the SSH terminal as your regular Debian user.
 
 ## 8. Start the server and check Playerbots
