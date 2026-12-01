@@ -172,7 +172,7 @@ This section applies to every script in [server-lab](https://github.com/x1nd3ra/
 
 ### The two rules that matter most
 
-**No hardcoding.** A script never names a module, a module's config file, a module's database, or any path, user, port, session name or count that can differ between installs. Different people run different modules. A script that names `mod-playerbots` fits one server and breaks on the next.
+**No hardcoding.** A script never names a module, a module's config file, a module's database, or any path, user, port, session name or count that can differ between installs. The sole module-name exception is `wow-cfg-pb` and its Playerbots config, because this guide always installs Playerbots. No other module names. Different people run different modules. A script that names `mod-playerbots` fits one server and breaks on the next.
 
 - Find things on disk. List the folders under `modules/`. List the `*.conf` files. Do not keep a list in the script.
 - Put values that differ between sites in one settings block at the top, each with a default that can be set before the script runs.
