@@ -8,6 +8,10 @@ On 1 December 2026 the maintainer confirmed that all nine live verification stag
 
 Use this run as the regression baseline. For later changes, run the automated checks for the affected behavior and repeat a live step only when the change calls for it. Earlier observations and open measurements below describe their own runs.
 
+## Batch A targeted VM verification
+
+The maintainer confirmed the Debian 13 VM check at `server-lab` commit `eb72af0`. The terminal UI and administration test suites passed, the installed UI library worked, and `wow-help` listed the new update-pull commands. The follow-up adds colour to help and status output and was checked with targeted automated tests.
+
 ## Setup through first play
 
 | Area | Coverage | Evidence or remaining work |

@@ -2,11 +2,11 @@
 
 Use this page to choose the next work batch. [Coverage and test status](docs/coverage.md) records evidence. [Start here](docs/start-here.md) is the reader's route through the guide.
 
-## Current scripts batch
+## Scripts batch status
 
 Batch 1 passed all nine live stages on Debian 13 in VirtualBox at `server-lab` commit `61f43df`. Use the [Batch 1 regression baseline](docs/coverage.md#batch-1-regression-baseline) for future work. A full installation or repeat of all nine stages is needed only for changes that warrant that coverage.
 
-The current batch covers the shared Bash terminal UI and consistent colours in the administration scripts. Check the affected scripts, terminal and redirected output, `NO_COLOR`, exit statuses and machine-readable records.
+Batch A is closed. The shared Bash UI and scoped fast-forward source updates passed targeted VM verification at `server-lab` commit `eb72af0`. The presentation follow-up has targeted automated coverage. Batch B awaits approval to start.
 
 ## Highest priority: reduce setup fatigue
 
