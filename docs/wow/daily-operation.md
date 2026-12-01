@@ -17,7 +17,7 @@ sudo -u azerothcore -H tmux list-sessions
 
 | Goal | Action |
 | --- | --- |
-| Open the world console | In the SSH terminal, run `sudo -u azerothcore -H tmux attach -t wow-world`. Use `wow-auth` for the login console. |
+| Open the `wow-world` console | In the SSH terminal, run `sudo -u azerothcore -H tmux attach -t wow-world`. Use `wow-auth` for the login console. |
 | Leave the realm running | Press Ctrl+B, release both keys, then press D. |
 | Start after reboot | Follow [start the realm](#2-start-the-realm), login server first. |
 | Stop for the night | In `wow-world`, enter `server shutdown 0`. Once it finishes, press Ctrl+C in `wow-auth`. [Check both processes stopped](#4-stop-the-realm-and-optionally-power-off). |
@@ -77,7 +77,7 @@ Wait for `World Initialized In` and `PlayerbotWorldThreadProcessor initialized`.
 
 While viewing either console, press Ctrl+B, release both keys, then press D. Back at your regular SSH prompt, you can type `exit` and close the window. Leave Debian running while anyone is playing.
 
-Next time, reconnect over SSH and attach to `wow-world` as shown above. At the world console, enter this read-only command.
+Next time, reconnect over SSH and attach to `wow-world` as shown above. At the `wow-world` console, enter this read-only command.
 
 ~~~text
 server info
@@ -119,7 +119,9 @@ SSH disconnects as Debian shuts down. For a VM, wait until VirtualBox shows **Po
 
 ## 5. Manage game accounts
 
-Use the running `wow-world` console for these tasks. A game account is the login you enter in the Windows game client. In the console, type `server info`. In game chat, the same command is `.server info`. In-game commands depend on the account’s permissions.
+Use the running `wow-world` console for these tasks. A game account is the login you enter in the Windows game client.
+
+In the console, type `server info`. In game chat, the same command is `.server info`. In-game commands depend on the account’s permissions.
 
 ### Create a player login
 
@@ -155,7 +157,7 @@ Check the console confirmation. If the GM account was logged in, log out fully a
 
 ### See who is online
 
-At the world console, list the connected accounts.
+At the `wow-world` console, list the connected accounts.
 
 ~~~text
 account onlinelist
@@ -165,7 +167,7 @@ Look for your own account while your character is in the world. The output can i
 
 ## Check it worked
 
-For a running realm, reopen the world console and run `server info`. After a stop and restart, sign in with your existing game account and enter the world with the same character. For a stopped realm, use the process check in step 4.
+For a running realm, reopen the `wow-world` console and run `server info`. After a stop and restart, sign in with your existing game account and enter the world with the same character. For a stopped realm, use the process check in step 4.
 
 ## If it fails
 
@@ -174,7 +176,7 @@ For a running realm, reopen the world console and run `server info`. After a sto
 | tmux says `duplicate session` | The named screen already exists. Use the matching attach command from step 2. |
 | tmux cannot find a session you saw earlier | Check the session list as `azerothcore`. If Debian rebooted, use step 2 to recreate the missing session. |
 | The shell reports `account: command not found` | You entered a world command at a shell prompt. Check that `worldserver` is running and attach to `wow-world`. |
-| A session opens at a shell prompt just after startup | Read the first error above the prompt. Use the [installation recovery table](install.md#if-a-step-fails) before retrying. |
+| A session opens at a shell prompt immediately after startup | Read the first error above the prompt. Use the [installation recovery table](install.md#if-a-step-fails) before retrying. |
 
 ## Next step
 

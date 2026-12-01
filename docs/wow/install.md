@@ -117,7 +117,7 @@ skip-log-bin
 
 Save with `Ctrl+O`, press `Enter` to confirm the filename, then exit with `Ctrl+X`.
 
-**Warning:** Restarting MySQL disconnects its clients. Complete this step before starting the game server.
+**Warning:** Restarting MySQL disconnects its clients. Complete this step before starting the server.
 
 Restart MySQL. If the restart fails, see [If a step fails](#if-a-step-fails).
 
@@ -227,7 +227,9 @@ Look for `Configuring done` and `Generating done`. Check that the module list in
 
 ### Compile and install
 
-Once CMake lists `mod-playerbots`, start the build. The first command compiles the programs. If compilation succeeds, the second installs them and their configuration templates in `env/dist`. Keep the SSH window open. Allow two hours or more on a VM, and expect progress to stay on one line while a large file compiles. Two parallel jobs limit how much memory the compiler uses at once.
+Once CMake lists `mod-playerbots`, start the build. The first command compiles the programs. If compilation succeeds, the second installs them and their configuration templates in `env/dist`.
+
+Keep the SSH window open. Allow two hours or more on a VM, and expect progress to stay on one line while a large file compiles. Two parallel jobs limit how much memory the compiler uses at once.
 
 ~~~bash
 sudo -u azerothcore -H cmake --build /opt/azerothcore/build --parallel 2 &&
@@ -279,7 +281,7 @@ sudo -u azerothcore -H unzip -n /var/lib/azerothcore/Data.zip -d /opt/azerothcor
 sudo ls -ld /opt/azerothcore/env/dist/bin/{dbc,maps,vmaps,mmaps}
 ~~~
 
-Expect all four directories directly inside `bin`. If the download or extraction fails, stop at this step and keep the output. If startup later reports a data version mismatch, check the data release required by the checked-out core.
+Expect all four directories directly inside `bin`. If the download or extraction fails, stop at this step and keep the output. If startup later reports a data version mismatch, check which data release the checked-out core needs.
 
 </details>
 
@@ -348,7 +350,7 @@ Once the four databases and the login at `127.0.0.1` exist, repeat the four gran
 
 </details>
 
-### Test the game server’s database login
+### Test the server’s database login
 
 At `mysql>`, enter `EXIT;` to return to the SSH terminal.
 
@@ -476,7 +478,7 @@ Detach with `Ctrl+B`, then `D`. The server keeps running while you check both pr
 wow-status
 ~~~
 
-Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TCP listeners on ports `3724` and `8085`. Before your first backup, the backup directory can be absent and its status can show `unknown`. If you want to see the world console again, run `wow-world` from the SSH terminal.
+Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TCP listeners on ports `3724` and `8085`. Before your first backup, the backup directory can be absent and its status can show `unknown`. If you want to see the `wow-world` console again, run `wow-world` from the SSH terminal.
 
 ## If a step fails
 
@@ -488,7 +490,7 @@ Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TC
 | The server reports `Access denied` or `Unknown database` | Repeat the TCP login check in step 6. Verify the corresponding database name and all live connection settings. Remove passwords before sharing output. |
 | The server reports missing or incompatible data files | Check the four data directories and the configured `DataDir`. Compare the data release with the core revision. |
 | A Playerbots table is missing or the module does not initialize | Check the module appeared during CMake configuration, the live module configuration exists, and database updates are enabled. Save the first SQL error and the two source revisions before attempting manual imports. |
-| tmux reports `duplicate session` | From the SSH terminal, run `sudo -u azerothcore -H tmux attach -t wow-auth` or use `wow-world` for the world console. Start the program only if the console is at Bash. |
+| tmux reports `duplicate session` | From the SSH terminal, run `sudo -u azerothcore -H tmux attach -t wow-auth` or use `wow-world` for the `wow-world` console. Start the program only if the console is at Bash. |
 | A tmux session exists but its process is missing | Attach to the session and read the console. The shell stays open when the server process exits. |
 
 ### Record the source revisions

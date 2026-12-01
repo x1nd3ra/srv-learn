@@ -2,7 +2,7 @@
 
 Set up a Debian 13 virtual machine (VM) and sign in from Windows. You’ll use that connection to install AzerothCore.
 
-SSH (Secure Shell) lets you type commands on Debian from a Windows terminal. The VM window is the VirtualBox window showing Debian’s own screen.
+SSH (Secure Shell) lets you type commands on Debian from Windows PowerShell. The VM window is the VirtualBox window showing Debian’s own screen.
 
 ## Before you start
 
@@ -89,7 +89,7 @@ When the VM window shows `login:`, Debian is ready. For another PC on your home 
 
 Choose Windows PowerShell or PuTTY. Both use the Debian username and password you created. The first time you connect, SSH asks whether to remember the machine’s identity, called its host key.
 
-For the local NAT rule you just created, accept the first prompt by typing `yes` in PowerShell or clicking **Accept** in PuTTY. For a bridged VM or dedicated machine, you can compare the host key before accepting (see the optional check below). Nothing appears while you type your Debian password. This is normal.
+For the local NAT rule you created, accept the first prompt by typing `yes` in PowerShell or clicking **Accept** in PuTTY. For a bridged VM or dedicated machine, you can compare the host key before accepting (see the optional check below). Nothing appears while you type your Debian password. This is normal.
 
 In Windows PowerShell, replace `YOUR_USER` with your Debian username. For NAT, run this command.
 

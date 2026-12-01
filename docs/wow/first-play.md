@@ -2,34 +2,36 @@
 
 Your server is running. Now you will give the Windows game client its address, create a game account, and invite your first bot.
 
-Start with a compatible Wrath of the Lich King 3.3.5a client on Windows and [both server programs running on Debian](install.md#8-start-the-server-and-check-playerbots). The maintainer reached the game world and added a party bot with the client and VirtualBox NAT on the same PC. Bridged Wi-Fi has passed SSH from the Windows host. Gameplay using the VM’s LAN address still needs a test.
+Start with a compatible Wrath of the Lich King 3.3.5a client on Windows and [both server programs running on Debian](install.md#8-start-the-server-and-check-playerbots). See [network test results](../coverage.md) for same-PC and LAN play.
 
 ## 1. Choose the address players will use
 
 | Setup | Address to use in the client and realm settings |
 | --- | --- |
 | VirtualBox NAT, with the game on the same Windows PC | `127.0.0.1`, the Windows loopback address. Add the two VirtualBox forwarding rules below. |
-| VirtualBox with a bridged adapter | The Debian VM’s LAN IPv4 address. Use the address you connected to over SSH. If it may have changed, run `ip -br -4 address` in the **Debian SSH session** and read the address without its `/prefix`. |
-| Dedicated Debian host on your home network | The Debian host's LAN IPv4 address. In the **Debian SSH session**, run `ip -br -4 address` and read the address on the LAN interface without its `/prefix`. Use a DHCP reservation on your router if the address changes between boots. |
+| VirtualBox with a bridged adapter | The Debian VM’s LAN IPv4 address. Use the address you connected to over SSH. If it may have changed, run `ip -br -4 address` in the **SSH terminal** and read the address without its `/prefix`. |
+| Dedicated Debian host on your home network | The Debian host's LAN IPv4 address. In the **SSH terminal**, run `ip -br -4 address` and read the address on the LAN interface without its `/prefix`. Use a DHCP reservation on your router if the address changes between boots. |
 
 **VirtualBox NAT only.** On Windows, open the VM’s **Network** settings, then **Port Forwarding** for the NAT adapter. If both game rules below are already present, continue to step 2.
 
 Keep the SSH rule. Use the green **+** to add each missing game rule, then click **OK** in both windows to save. Leave router port forwarding disabled.
 
-If VirtualBox requires the VM to be powered off to edit its settings, first stop both game processes as described in step 2, then shut down Debian. Boot it and reconnect over SSH after saving the rules.
+If VirtualBox locks these settings while the VM runs, first stop both game processes as described in step 2, then shut down Debian. Boot it and reconnect over SSH after saving the rules.
 
 | Name | Protocol | Host IP | Host port | Guest IP | Guest port |
 | --- | --- | --- | --- | --- | --- |
 | WoW login | TCP | `127.0.0.1` | `3724` | Leave blank | `3724` |
 | WoW world | TCP | `127.0.0.1` | `8085` | Leave blank | `8085` |
 
-The first port reaches the login server. The second reaches the world server after you select a realm. Both rules are limited to the Windows host. A second PC needs a separate LAN configuration. [VirtualBox NAT port forwarding](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html)
+The first port reaches the login server. The second reaches `worldserver` after you select a realm.
+
+Both rules are limited to the Windows host. A second PC needs a separate LAN configuration. [VirtualBox NAT port forwarding](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/networkingdetails.html)
 
 ## 2. Set the realm address
 
 The login server sends the player a realm address from the `acore_auth.realmlist` table. Set it to the address Windows can reach.
 
-**Warning** Stopping the game processes disconnects players. Finish any session before stopping them.
+**Warning:** Stopping the game processes disconnects players. Finish any session before stopping them.
 
 From your regular SSH terminal, stop both servers.
 
@@ -37,9 +39,11 @@ From your regular SSH terminal, stop both servers.
 wow-stop
 ~~~
 
-Wait for confirmation that both processes stopped. If you started the servers in the interactive shells from installation step 8, those shells stay open. Use `wow-world` and `wow-auth` one at a time and type `exit` at each stopped shell prompt. Each exit returns you to SSH. If a console no longer exists, continue.
+Wait for confirmation that both processes stopped. If you started the servers in the interactive shells from installation step 8, those shells stay open.
 
-Open MySQL from the **Debian SSH session**. If you set a MySQL root password during installation, add `-p` and enter it when prompted.
+Use `wow-world` and `wow-auth` one at a time and type `exit` at each stopped shell prompt. Each exit returns you to SSH. If a console no longer exists, continue.
+
+Open MySQL from the **SSH terminal**. If you set a MySQL root password during installation, add `-p` and enter it when prompted.
 
 ~~~bash
 sudo mysql
@@ -51,7 +55,9 @@ At the **`mysql>` prompt**, run this read-only query. Check that the fresh insta
 SELECT id, name, address, localAddress, localSubnetMask, port FROM acore_auth.realmlist;
 ~~~
 
-For VirtualBox NAT, use the following statement as written. For a bridged VM or a dedicated Debian host, replace **both** instances of `127.0.0.1` with the Debian LAN IPv4 address from step 1. You can keep the default realm name or replace `Home Realm` with a name using letters, numbers, and spaces. Setting both address fields to the same value makes both address choices point to the reachable endpoint for these single-network setups. [AzerothCore realm table](https://www.azerothcore.org/wiki/realmlist)
+For VirtualBox NAT, use the following statement as written. For a bridged VM or a dedicated Debian host, replace **both** instances of `127.0.0.1` with the Debian LAN IPv4 address from step 1.
+
+You can keep the default realm name or replace `Home Realm` with a name using letters, numbers, and spaces. Setting both address fields to the same value makes both address choices point to the reachable endpoint for these single-network setups. [AzerothCore realm table](https://www.azerothcore.org/wiki/realmlist)
 
 ~~~sql
 UPDATE acore_auth.realmlist
@@ -74,7 +80,7 @@ From the SSH terminal, start both servers.
 wow-start
 ~~~
 
-After launch, run `wow-status` and look for both processes and their listeners. Open the world console to watch for `World Initialized In` and `PlayerbotWorldThreadProcessor initialized`.
+After launch, run `wow-status` and look for both processes and their listeners. Open the `wow-world` console to watch for `World Initialized In` and `PlayerbotWorldThreadProcessor initialized`.
 
 ~~~bash
 wow-world
@@ -105,7 +111,9 @@ Test-NetConnection 127.0.0.1 -Port 8085
 
 Both results should show `TcpTestSucceeded : True`. If a check fails, confirm that the matching server process is listening on Debian. For a NAT VM, also check the matching forwarding rule in step 1. The SSH connection tests a separate port.
 
-Close the game first. In **Windows File Explorer**, open the game folder and find `realmlist.wtf` under `Data` and the client locale folder, such as `Data\enUS`. Keep a copy of the original file. Edit the existing file in Notepad and replace its contents with the following line for VirtualBox NAT. For a bridged VM or a dedicated Debian host, use the Debian LAN address in place of `127.0.0.1`.
+Close the game first. In **Windows File Explorer**, open the game folder and find `realmlist.wtf` under `Data` and the client locale folder, such as `Data\enUS`. Keep a copy of the original file.
+
+Edit the existing file in Notepad and replace its contents with the following line for VirtualBox NAT. For a bridged VM or a dedicated Debian host, use the Debian LAN address in place of `127.0.0.1`.
 
 ~~~text
 set realmlist 127.0.0.1
@@ -125,16 +133,18 @@ Once you can move your character, open the in-game chat with `Enter`. Type the f
 .playerbots bot addclass paladin
 ~~~
 
-Look for a message that the bot joined your party and a second portrait beside yours. The VM test reached this point in Shadowglen. The login message `The server is configured with 0 bots` is expected here. Step 7 of the installation turns off the automatic random-bot population. Adding a party member by class still works.
+### Check it worked
 
-## If login fails
+Look for a message that the bot joined your party and a second portrait beside yours. The login message `The server is configured with 0 bots` is expected here. Step 7 of the installation turns off the automatic random-bot population. Adding a party member by class still works.
+
+## If it fails
 
 | Symptom | What to check |
 | --- | --- |
 | The client cannot reach login | On Windows, run `Test-NetConnection 127.0.0.1 -Port 3724` in PowerShell, using the Debian LAN address for a bridged VM or a dedicated host. Check `TcpTestSucceeded` and the login process. For NAT, also check the matching forwarding rule. |
-| Login works but selecting the realm fails | Repeat the PowerShell check with port `8085`. Check the world console and both addresses in the realm row. |
+| Login works but selecting the realm fails | Repeat the PowerShell check with port `8085`. Check the `wow-world` console and both addresses in the realm row. |
 | The client reports a wrong version | Check for client version `3.3.5a` and confirm you launched the executable from the folder you edited. |
-| The client rejects the credentials | Check that the world console confirmed account creation and use the credentials labeled **WoW game account**. |
+| The client rejects the credentials | Check that the `wow-world` console confirmed account creation and use the credentials labeled **WoW game account**. |
 
 ## Next step
 

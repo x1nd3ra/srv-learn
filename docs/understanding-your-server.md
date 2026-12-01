@@ -45,7 +45,7 @@ Run `wow-help` in your regular SSH terminal for the command list. These four exp
 | Command | Behind the scenes |
 | --- | --- |
 | `wow-start` | Launches the login and world programs as `azerothcore` in named tmux sessions. A session keeps its console available after you disconnect. |
-| `wow-world` | Attaches your terminal to the existing world console. Press Ctrl+B, release both keys, then press D to leave it running. |
+| `wow-world` | Attaches your terminal to the existing `wow-world` console. Press Ctrl+B, release both keys, then press D to leave it running. |
 | `wow-stop` | Requests world shutdown, waits for it to finish, then stops the login server. Debian and MySQL stay available. |
 | `wow-status` | Checks processes, sessions, listening ports, MySQL, disk space and backup age. Before the first archive, a missing backup directory can appear beside healthy process checks. |
 

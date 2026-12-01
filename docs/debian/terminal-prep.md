@@ -5,7 +5,7 @@ Read this optional reference if you are new to the command line. You can read it
 - [Terminal basics](#terminal-basics) for finding your bearings and working with files.
 - [Terminal tools](#terminal-tools) for reading settings and checking disk, memory, and services.
 - [Git](#git) for identifying the source you are about to build.
-- [tmux](#tmux) for leaving and reopening the game server consoles.
+- [tmux](#tmux) for leaving and reopening the server consoles.
 
 ## Terminal basics
 
@@ -20,7 +20,7 @@ Use the prompt or screen below to decide where a command belongs. Copy only the 
 | Windows PowerShell | `PS C:\Users\Reader>` | Windows commands from the guide, including `ssh` and `Test-NetConnection`. |
 | SSH terminal or VM window after Debian login | `reader@homeserver:~$` | Debian shell commands such as `pwd`, `ls` and `sudo apt update`. |
 | MySQL | `mysql>` | SQL statements such as `SHOW DATABASES;`. Enter `EXIT;` to return to the shell. |
-| `wow-world` console | World server startup messages and an `AC>` prompt | Server commands such as `account create` and `server shutdown 0`. |
+| `wow-world` console | `worldserver` startup messages and an `AC>` prompt | Server commands such as `account create` and `server shutdown 0`. |
 | World of Warcraft chat | Chat entry box inside the game | In-game commands such as `.playerbots bot addclass paladin`. |
 
 Command Prompt (`cmd.exe`) is another Windows shell. If your Windows command uses PowerShell syntax such as `$env:USERPROFILE`, open Windows PowerShell.
@@ -174,11 +174,11 @@ Expect a branch summary for each command. Extra lines show changed or untracked 
 
 Record the two commit IDs with the [revision check](../wow/install.md#record-the-source-revisions) before building. CMake prepares the build from the source and the options you choose.
 
-A later `git pull` updates only the checkout you run it against. Applying a source update to the running game server also takes a rebuild and restart.
+A later `git pull` updates only the checkout you run it against. Applying a source update to the running server also takes a rebuild and restart.
 
 ## tmux
 
-tmux (terminal multiplexer) gives you separate command-line screens, called sessions, that keep running on Debian when you disconnect. The walkthrough opens two sessions as `azerothcore`. `wow-auth` holds the login server console. `wow-world` holds the world server console.
+tmux (terminal multiplexer) gives you separate command-line screens, called sessions, that keep running on Debian when you disconnect. The walkthrough opens two sessions as `azerothcore`. The `wow-auth` session runs `authserver`, and the `wow-world` session runs `worldserver`.
 
 Detach when you want to leave the server running. Press `Ctrl+B`, release both keys, then press `D`. A detach message appears and you return to the SSH terminal.
 
@@ -190,7 +190,7 @@ Once the [first startup](../wow/install.md#8-start-the-server-and-check-playerbo
 sudo -u azerothcore -H tmux list-sessions
 ~~~
 
-If the list includes `wow-world`, attach to it to see the world server console again.
+If the list includes `wow-world`, attach to it to reopen the console.
 
 ~~~bash
 sudo -u azerothcore -H tmux attach -t wow-world
@@ -198,6 +198,6 @@ sudo -u azerothcore -H tmux attach -t wow-world
 
 Use `wow-auth` as the target to open the login console. If a session is missing after a reboot, return to first startup to recreate it.
 
-If the session opens to a shell prompt, the program inside has exited or been stopped. Read the console output before restarting. Use the [clean shutdown steps](../wow/first-play.md#2-set-the-realm-address) when you intend to stop the realm.
+If the session opens to a shell prompt, the program inside has exited or been stopped. Read the console output before restarting. Use the [orderly stop steps](../wow/first-play.md#2-set-the-realm-address) when you intend to stop the realm.
 
 Return to [Start here](../start-here.md#follow-the-stages) to pick up the walkthrough.

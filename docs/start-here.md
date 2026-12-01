@@ -7,10 +7,12 @@ Keep this page open as an index. Each stage ends at a result you can check befor
 | Place | What you do there |
 | --- | --- |
 | Windows | Open VirtualBox, start the SSH connection, and run the WoW client. |
-| Debian console | Use the VM window during installation and when you need local access to troubleshoot SSH. |
+| VM window | Use this window during installation and when you need local access to troubleshoot SSH. |
 | Debian over SSH | Build, configure, and administer the server. SSH lets the terminal on Windows send commands to Debian. |
 
-A terminal window on Windows can show a Debian prompt. After SSH connects, commands in that session run on Debian. Run `whoami` to check your account and `hostname` to check the machine. Use your regular Debian account for sign-in. When a task needs administrator privileges, the guide marks the command with `sudo`.
+A terminal window on Windows can show a Debian prompt. After SSH connects, commands in that session run on Debian. Run `whoami` to check your account and `hostname` to check the machine.
+
+Use your regular Debian account for sign-in. When a task needs administrator privileges, the guide marks the command with `sudo`.
 
 ## Keep your credentials
 
@@ -34,7 +36,7 @@ If you are new to the command line, skim [Terminal preparation](debian/terminal-
 2. **Install AzerothCore and Playerbots.** Follow the [draft installation chapter](wow/install.md). From the SSH checkpoint, the Debian steps are shared. You will build the server, prepare the databases and configuration, and start the game processes under the dedicated `azerothcore` account.
 3. **Enter the realm and make a backup.** Follow the [draft first-play chapter](wow/first-play.md) to enter the realm. Then [make a Full backup and copy it off Debian](wow/backup-restore.md). The checkpoint is entering the world from the game client, then shutting down cleanly and verifying a Full backup. Network setup depends on where the client runs. See [coverage](coverage.md) for test results and pending checks.
 
-After first play, use [Daily operation and game accounts](wow/daily-operation.md) to reopen the world console, stop the realm and manage logins.
+After first play, use [Daily operation and game accounts](wow/daily-operation.md) to reopen the `wow-world` console, stop the realm and manage logins.
 
 ## If a step goes differently
 

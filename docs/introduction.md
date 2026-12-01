@@ -20,7 +20,7 @@ Hosting takes time before you can play. You will install Linux, run commands, an
 
 - **A Windows PC and a compatible game client.** Arrange your own 3.3.5a client before the first login. The walkthrough covers that version of Wrath of the Lich King.
 - **A place to run Debian 13.** Debian is the Linux operating system used for the server. The walkthrough starts with VirtualBox, which runs Debian in a virtual machine on your Windows PC. A dedicated computer running Debian can join the same walkthrough once remote login and administrator access work.
-- **Time for setup.** Plan for several sessions on a first install. Building the server means turning its source code into programs that Debian can run. This is a long step. On the maintainer's dedicated machine, builds have taken roughly an hour to an hour and a half. Build time varies with the machine and the resources available to Debian.
+- **Time for setup.** Plan for several sessions on a first install. Building the server means turning its source code into programs that Debian can run. Allow a few hours for the build. The time depends on the CPU and memory available to Debian.
 - **Time for upkeep.** The realm is available while Debian and the server programs are running. Set aside time to back up your characters and configuration, apply updates, and investigate problems when they occur.
 
 ## What the walkthrough covers
@@ -29,7 +29,7 @@ The intended endpoint is a working realm with Playerbots. You log in from the Wi
 
 The walkthrough starts with play from the same Windows PC that runs VirtualBox. Play from a second PC on the same home network is planned as a separate test. Public internet hosting is outside the scope.
 
-**Draft status.** The first Windows VM and SSH pass has been reported working. The fresh AzerothCore installation, first login and backup along this route, and second-PC play still need to be exercised. The [installation chapter](wow/install.md) is available as a draft. The first-play, backup, and routine operation chapters are in preparation.
+For tested setups and steps still awaiting a VM run, see [coverage](coverage.md).
 
 ## Before you begin
 

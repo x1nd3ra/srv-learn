@@ -43,7 +43,9 @@ Start the Full backup.
 wow-backup-full
 ~~~
 
-Wait for the last line beginning with `ARCHIVE_PATH=`. Save the whole path. It names a timestamped directory under `/srv/backups/azerothcore`. An interrupted run can leave a staging folder. Choose a completed archive for the next step.
+Wait for the last line beginning with `ARCHIVE_PATH=`. Save the whole path. It names a timestamped directory under `/srv/backups/azerothcore`.
+
+An interrupted run can leave a staging folder. Choose a completed archive for the next step.
 
 ## 3. Check the archive
 
@@ -53,7 +55,7 @@ In the SSH terminal, open the archive checker. This mode can also run while the 
 wow-restore --check
 ~~~
 
-Select the number for the Full archive you just made. Check that it passes the completion marker, manifest, database list, file checksums, and compressed dump checks. A checksum is a fingerprint of a file’s contents. The checker also looks inside each dump for the expected database and its completion line.
+Select the number for the Full archive you made. Check that it passes the completion marker, manifest, database list, file checksums, and compressed dump checks. A checksum is a fingerprint of a file’s contents. The checker also looks inside each dump for the expected database and its completion line.
 
 You can [start the realm again](daily-operation.md#2-start-the-realm) after a successful backup. The archive checks establish that its files are intact. Step 5 checks whether a player can actually return to the saved world.
 

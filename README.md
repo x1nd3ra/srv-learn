@@ -1,6 +1,6 @@
 # srv-learn
 
-Guides for setting up a Debian game server on a home network. The first walkthrough covers a native AzerothCore installation with Playerbots for World of Warcraft 3.3.5a. It assumes a Windows PC and no prior terminal experience.
+Guides for setting up a Debian server on a home network. The first walkthrough covers a native AzerothCore installation with Playerbots for World of Warcraft 3.3.5a. It assumes a Windows PC and no prior terminal experience.
 
 Read the [Introduction](docs/introduction.md) to decide whether to host a realm, then open [Start here](docs/start-here.md) for the setup checkpoints.
 
