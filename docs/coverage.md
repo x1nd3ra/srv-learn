@@ -2,6 +2,12 @@
 
 This page tracks the Debian 13 AzerothCore and Playerbots walkthrough. **Documented** means a procedure is available in the repository. **Observed** means a result was reported from a test run. Record the route and exact revisions when promoting a checkpoint to verified.
 
+## Batch 1 regression baseline
+
+On 1 December 2026 the maintainer confirmed that all nine live verification stages passed on Debian 13 in VirtualBox with `server-lab` at `61f43df`. The run covered real tmux and MySQL tests, configuration recovery, Standard and Full database restoration, random bots, gameplay and incremental compilation.
+
+Use this run as the regression baseline. For later changes, run the automated checks for the affected behavior and repeat a live step only when the change calls for it. Earlier observations and open measurements below describe their own runs.
+
 ## Setup through first play
 
 | Area | Coverage | Evidence or remaining work |
@@ -21,9 +27,9 @@ The maintainer reported completing the build. The three live configs were owned 
 
 The backup directory was absent. The root filesystem showed 12G used after startup. Intermediate disk readings, client login on this run and the first backup remain open.
 
-## Next VM run
+## Installation-specific follow-up
 
-Use the Debian 13 VM that passed the PuTTY reconnect test. Keep the bridge for a first test of gameplay at the VM’s LAN address. Record the route you actually use. Keep the existing 80 GB virtual disk for this run.
+Use these checks when revisiting installation or collecting the missing measurements. Use the Debian 13 VM and its existing 80 GB virtual disk. Keep the bridge for a first test of gameplay at the VM’s LAN address and record the route used.
 
 - [ ] Before the build, check the Windows client version, note the Debian and VirtualBox versions, check that APT authenticates the MySQL source and selects both 8.4 candidates, and save the MySQL version, loopback listeners, and binary logging result. Record both Git revisions.
 - [ ] After the build, check both binaries, the three configuration templates, and the four data directories. Save the build duration separately from download time.

@@ -2,6 +2,12 @@
 
 Use this page to choose the next work batch. [Coverage and test status](docs/coverage.md) records evidence. [Start here](docs/start-here.md) is the reader's route through the guide.
 
+## Current scripts batch
+
+Batch 1 passed all nine live stages on Debian 13 in VirtualBox at `server-lab` commit `61f43df`. Use the [Batch 1 regression baseline](docs/coverage.md#batch-1-regression-baseline) for future work. A full installation or repeat of all nine stages is needed only for changes that warrant that coverage.
+
+The current batch covers the shared Bash terminal UI and consistent colours in the administration scripts. Check the affected scripts, terminal and redirected output, `NO_COLOR`, exit statuses and machine-readable records.
+
 ## Highest priority: reduce setup fatigue
 
 - [ ] Walk through Debian setup, WoW installation, and first play in reading order. Mark every switch between Windows, SSH, the VM console, MySQL, tmux, and a browser. Group work in the same place and put instructions and expected output beside the action. Keep references for background and troubleshooting.
@@ -22,7 +28,7 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 - [ ] Assess the proposed 40 GB disk using the three `df -h /` readings in coverage. Record other hardware settings individually.
 - [ ] Write a dedicated hardware guide covering boot media, disk selection, headless Debian, LAN access, and SSH with optional key setup. Join the common install at the SSH and sudo checkpoint.
 
-## 2. Re-run the installation from a blank VM
+## 2. Installation-specific checks for a blank VM
 
 - [ ] Add optional Auction House Bot and Transmog choices to `install.md` before the first build so readers can include either without a second compile. For each, document the supported revision, installation, configuration, recommended values and tradeoffs, success check, and how to skip it. Test the base install and both modules together.
 - [ ] Provide a short command-first route for experienced users, following the older guide's short version. Retain prerequisites, checks, prompts, and paste boundaries. Choose inline summaries or one quick guide based on which is easier to keep synchronized with the full route.
@@ -107,11 +113,11 @@ The [script command reference](https://github.com/x1nd3ra/server-lab/blob/35cd15
 
 | Area | Landed | Pending |
 | --- | --- | --- |
-| Installation and first play | VirtualBox, SSH, MySQL, build, manual configuration, and first login. The local database login matches the templates. | Fresh VM run, second-PC play, disk measurements and population tuning. |
-| Daily operation | Manual guide and game accounts. Scripts provide start, stop, separate auth/world starts, console access, `wow-status` and `wow-help`. | Verify the current shortcuts on Debian and link the command reference from the public guide. |
+| Installation and first play | VirtualBox, SSH, MySQL, build, manual configuration, and first login. The local database login matches the templates. | Installation-specific checks, second-PC play, disk measurements and population tuning. |
+| Daily operation | Manual guide and game accounts. Scripts provide start, stop, separate auth/world starts, console access, `wow-status` and `wow-help`. | Link the command reference from the public guide. |
 | Build, updates and config | Build helpers, Git module discovery, preview commands, config lookup and installed merge/reset/revert wrappers. | Complete the update walkthrough and verify startup after updates. Preview fetches changes without applying them. |
-| Archives | Backup/restore chapter, shared overridable Standard and Full lists and provenance lookup under the source checkout. | Check the current scripts against disposable MySQL and recover a character. Refresh the public guide’s pinned script instructions once verified. |
-| Shared Bash UI | Restore has terminal-aware colours. | Confirm where shared UI work landed before marking it complete on main. A common helper library remains open. |
+| Archives | Backup/restore chapter, shared overridable Standard and Full lists and provenance lookup under the source checkout. Batch 1 covered real MySQL and both restore modes. | Refresh the public guide’s pinned script instructions and check off-host character recovery separately. |
+| Shared Bash UI | Restore has terminal-aware colours. | Review the shared Bash UI revision and its targeted regression checks. |
 
 See [coverage](docs/coverage.md) for live results. Apply the [script rules](STYLE.md#13-scripts) to new work. The scripts repository still needs a decision on a pointer or local copy of those rules.
 
