@@ -6,7 +6,7 @@ Use this page to choose the next work batch. [Coverage and test status](docs/cov
 
 Batch 1 passed all nine live stages on Debian 13 in VirtualBox at `server-lab` commit `61f43df`. Use the [Batch 1 regression baseline](docs/coverage.md#batch-1-regression-baseline) for future work. A full installation or repeat of all nine stages is needed only for changes that warrant that coverage.
 
-Batch A is closed. The shared Bash UI and scoped fast-forward source updates passed targeted VM verification at `server-lab` commit `eb72af0`. The presentation follow-up has targeted automated coverage. Batch B awaits approval to start.
+Batch A is closed. The shared Bash UI and scoped fast-forward source updates passed targeted VM verification at `server-lab` commit `eb72af0`. The presentation follow-up has targeted automated coverage. Batch B is in review on `testing`. The open checks cover startup diagnostics, optional modules and the revised installation flow.
 
 ## Highest priority: reduce setup fatigue
 
@@ -14,7 +14,8 @@ Batch A is closed. The shared Bash UI and scoped fast-forward source updates pas
 - [ ] Compare the structure and pacing with the older [WoW installation](https://github.com/x1nd3ra/server-learn/blob/main/docs/wow/10-installation.md) and [Debian installation](https://github.com/x1nd3ra/server-learn/blob/main/docs/00-debian/00-installation.md) guides. Review any corresponding material in server-lab too.
 - [x] Restore terminal basics, terminal tools, Git, and tmux as [optional preparation](docs/debian/terminal-prep.md). Link it from Start here and keep the essential commands in the walkthrough.
 - [ ] Label optional commands, settings, modules, and addons where the choice appears. Explain who benefits and where readers continue if they skip it.
-- [ ] Before release, remove test-only settings and procedures from the walkthrough. Move test evidence to coverage. Replace the forced zero random Playerbots setting with optional, tested recommendations for different host capacities and play styles.
+- [x] Use the VM-tested random-bot range of 25 to 50 and document how to disable automatic logins.
+- [ ] After release, consider a startup progress indicator.
 - [ ] End each walkthrough stage with a safe stopping point. State what should be complete, whether anything needs to stay running, and exactly where to resume.
 
 ## 1. Revise the VirtualBox setup

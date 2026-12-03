@@ -1,10 +1,14 @@
-# Install AzerothCore and Playerbots on Debian 13
+# Install AzerothCore and Playerbots, part 1
 
-Build AzerothCore, set up its databases, and start the server. In the next chapter you will connect from Windows and enter the world.
+Prepare Debian and compile the server. In Part 2 you will configure it and start it for the first time.
+
+The build tools prepare the programs. MySQL and tmux are used when running the realm. The setup downloads use curl, wget and GnuPG. The configuration update shortcut uses Python 3, and the build uses the OpenSSL development libraries.
+
+ShellCheck is for script development.
 
 ## Short version
 
-Check SSH and the Windows client, then install MySQL and the build tools. Clone and build AzerothCore and Playerbots, add the game data, then create the databases and configure the server. Start both programs and check that they are listening before opening the game.
+Check SSH and the Windows client, then install MySQL and the build tools. Clone and build AzerothCore and Playerbots.
 
 ## Before you start
 
@@ -119,7 +123,7 @@ Save with `Ctrl+O`, press `Enter` to confirm the filename, then exit with `Ctrl+
 
 **Warning:** Restarting MySQL disconnects its clients. Complete this step before starting the server.
 
-Restart MySQL. If the restart fails, see [If a step fails](#if-a-step-fails).
+Restart MySQL. If the restart fails, see [If a step fails](configure.md#if-a-step-fails).
 
 ~~~bash
 sudo systemctl restart mysql
@@ -135,13 +139,13 @@ sudo mysql -e 'SELECT @@GLOBAL.log_bin AS binary_logging;'
 
 Expect `active`, `127.0.0.1:3306`, and `binary_logging` equal to `0` with logging disabled (or `1` if you kept it enabled). If MySQL's optional X Protocol port `33060` is present, it should also use loopback. Stop here if either MySQL port listens on all interfaces or the service fails to start.
 
-### Install the server shortcuts
+## Install the server shortcuts
 
-In the SSH terminal as your regular Debian user, clone the tools into your home directory and select the revision used by this guide.
+In the SSH terminal as your regular Debian user, clone the tools into your home directory. Select the pinned testing revision for these steps.
 
 ~~~bash
 git clone https://github.com/x1nd3ra/server-lab.git "$HOME/server-lab" &&
-  git -C "$HOME/server-lab" switch --detach 35cd159e60c597a162714ed3164c9aab774f08ca
+  git -C "$HOME/server-lab" switch --detach a3f60e9a5a7fa842896f2fc394f4b9da9a5b2d4a
 ~~~
 
 If you already have that checkout, check its revision with `git -C "$HOME/server-lab" rev-parse HEAD` before continuing.
@@ -149,7 +153,8 @@ If you already have that checkout, check its revision with `git -C "$HOME/server
 Install the archive and configuration scripts together.
 
 ~~~bash
-sudo install -d -o root -g root -m 0755 /usr/local/lib/server-lab/wow &&
+sudo install -D -o root -g root -m 0644 \
+    "$HOME/server-lab/scripts/wow/lib/bash/ui.sh" /usr/local/lib/server-lab/wow/lib/bash/ui.sh &&
   sudo install -o root -g root -m 0644 \
     "$HOME"/server-lab/scripts/wow/wow-{archive-settings,backup,restore,config-update,config-overwrite,config-revert}.sh \
     /usr/local/lib/server-lab/wow/
@@ -204,7 +209,40 @@ sudo -u azerothcore -H git -C /opt/azerothcore/src branch --show-current
 sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-playerbots branch --show-current
 ~~~
 
-If Git reports a missing directory, check the output of the corresponding clone command above. Before building, [record the two source revisions](#record-the-source-revisions). The branch names stay the same as their commits advance. [Playerbots installation guide](https://github.com/mod-playerbots/mod-playerbots/wiki/Installation-Guide)
+If Git reports a missing directory, check the output of the corresponding clone command above. Before building, [record the source revisions](#record-the-source-revisions). The branch names stay the same as their commits advance. [Playerbots installation guide](https://github.com/mod-playerbots/mod-playerbots/wiki/Installation-Guide)
+
+### Record the source revisions
+
+In the SSH terminal, run the revision checks. Save both revisions. For each optional module you install, also run the same revision check with its checkout path. If compilation fails, include the revisions with the first build error.
+
+~~~bash
+sudo -u azerothcore -H git -C /opt/azerothcore/src rev-parse HEAD
+sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-playerbots rev-parse HEAD
+~~~
+
+### Optional modules before compilation
+
+Skip to [the build](#4-build-and-install-the-programs) for the basic realm. Each module below is a separate choice. The listed revisions await a combined build and runtime check with the Playerbots fork.
+
+#### Auction House Bot Plus
+
+This module can stock the auction house. Upstream needs AzerothCore changes through commit `3f46e05`. The module has no SQL files to apply or additional package steps in its installation instructions. [Auction House Bot Plus](https://github.com/NathanHandley/mod-ah-bot-plus)
+
+~~~bash
+sudo -u azerothcore -H git clone --branch master https://github.com/NathanHandley/mod-ah-bot-plus /opt/azerothcore/src/modules/mod-ah-bot-plus &&
+  sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-ah-bot-plus switch --detach f685832994c825f90aa5a3dc0e1620aa568e875b
+~~~
+
+#### Transmog
+
+Transmog lets players change the appearance of equipment. Upstream needs core changes through `b6cb924` and documents an NPC text conflict on cores older than `b34bc28`. Use the default feature set.
+
+The optional TransmogPlus subscription features use a separate module. Leave them disabled. [Transmog](https://github.com/azerothcore/mod-transmog)
+
+~~~bash
+sudo -u azerothcore -H git clone --branch master https://github.com/azerothcore/mod-transmog /opt/azerothcore/src/modules/mod-transmog &&
+  sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-transmog switch --detach c13689cbaba4f53f0cfcfaa1fd83a0dae5b36582
+~~~
 
 ## 4. Build and install the programs
 
@@ -223,7 +261,9 @@ sudo -u azerothcore -H cmake -S /opt/azerothcore/src -B /opt/azerothcore/build \
   -DSCRIPTS=static -DMODULES=static
 ~~~
 
-Look for `Configuring done` and `Generating done`. Check that the module list includes `mod-playerbots` before compiling. The static settings build the scripts and module into the server programs. [AzerothCore Linux build instructions](https://www.azerothcore.org/wiki/linux-core-installation)
+Look for `Configuring done` and `Generating done`. Check that the module list includes `mod-playerbots` before compiling. If you chose extra modules, check those names too.
+
+The static settings build the scripts and modules into the server programs. [AzerothCore Linux build instructions](https://www.azerothcore.org/wiki/linux-core-installation)
 
 ### Compile and install
 
@@ -236,6 +276,8 @@ sudo -u azerothcore -H cmake --build /opt/azerothcore/build --parallel 2 &&
   sudo -u azerothcore -H cmake --install /opt/azerothcore/build
 ~~~
 
+### Check it worked
+
 When both commands finish successfully, check the installed programs and templates.
 
 ~~~bash
@@ -245,287 +287,9 @@ sudo ls -l /opt/azerothcore/env/dist/etc/{authserver.conf.dist,worldserver.conf.
 
 Expect both programs and all three templates. Keep the source directory in place. The database updater reads SQL files from the checkout during startup.
 
-You can pause here. The programs and templates stay on disk after you disconnect or shut down Debian. Reconnect and resume at step 5.
+You can pause here. The programs and templates stay on disk after you disconnect or shut down Debian. Reconnect and continue with [Part 2 — Configuration and first startup](configure.md).
 
-## 5. Add the server-side game data
 
-The server uses extracted files for maps, movement, and game definitions. Playerbots needs the English US (`enUS`) spell data on Debian. The language of the Windows game client can differ.
+## If it fails
 
-Download and extract the data as the service account. Wait for the prompt to return before checking the four directories.
-
-~~~bash
-sudo -u azerothcore -H env DATAPATH=/opt/azerothcore/env/dist/bin \
-  /opt/azerothcore/src/acore.sh client-data
-~~~
-
-Check that the server can find the four data directories.
-
-~~~bash
-sudo ls -ld /opt/azerothcore/env/dist/bin/{dbc,maps,vmaps,mmaps}
-~~~
-
-<details>
-<summary>Download and extract the archive manually if the helper fails</summary>
-
-Download the pre-extracted enUS data from the release linked in [AzerothCore's Linux server setup guide](https://www.azerothcore.org/wiki/linux-server-setup). The commands below use the v20 download. If the guide lists a different data version for your build, use that release's archive URL. The download and extraction need room for both the archive and the unpacked files.
-
-~~~bash
-sudo -u azerothcore -H wget -O /var/lib/azerothcore/Data.zip https://github.com/wowgaming/client-data/releases/download/v20.0/Data.zip
-~~~
-
-~~~bash
-sudo -u azerothcore -H unzip -n /var/lib/azerothcore/Data.zip -d /opt/azerothcore/env/dist/bin
-~~~
-
-~~~bash
-sudo ls -ld /opt/azerothcore/env/dist/bin/{dbc,maps,vmaps,mmaps}
-~~~
-
-Expect all four directories directly inside `bin`. If the download or extraction fails, stop at this step and keep the output. If startup later reports a data version mismatch, check which data release the checked-out core needs.
-
-</details>
-
-## 6. Create the four databases
-
-The MySQL user `acore` is the login used by the server programs. It needs permissions on these four databases so that the first startup can create tables and apply updates.
-
-| Database | Contents |
-| --- | --- |
-| `acore_auth` | Game accounts and the realm list |
-| `acore_characters` | Characters and progress |
-| `acore_world` | Quests, creatures, and other world data |
-| `acore_playerbots` | Playerbots data |
-
-### Check for an earlier attempt
-
-In the SSH terminal, open MySQL as administrator. This command keeps the SQL you enter out of the MySQL history file.
-
-~~~bash
-sudo env MYSQL_HISTFILE=/dev/null mysql
-~~~
-
-At the `mysql>` prompt, check for the four databases and the local application login.
-
-~~~sql
-SHOW DATABASES WHERE `Database` IN ('acore_auth','acore_characters','acore_world','acore_playerbots');
-SELECT User, Host FROM mysql.user WHERE User = 'acore';
-~~~
-
-On a fresh installation, both results say `Empty set`. If either result contains rows, use the recovery instructions below before changing anything.
-
-### Create the login and databases
-
-At `mysql>`, create the local application login and the four databases. This walkthrough uses the username and password `acore` from the server templates. Keep MySQL bound to loopback as configured in step 2.
-
-~~~sql
-CREATE USER 'acore'@'127.0.0.1' IDENTIFIED BY 'acore';
-
-CREATE DATABASE acore_auth DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE DATABASE acore_characters DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE DATABASE acore_world DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE DATABASE acore_playerbots DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-~~~
-
-Look for five `Query OK` responses. MySQL can continue after an error in a pasted block. If you see an error, check what exists using the two queries above before continuing.
-
-Once the login and all four databases exist, allow the local login to manage each database.
-
-~~~sql
-GRANT ALL PRIVILEGES ON `acore\_auth`.* TO 'acore'@'127.0.0.1';
-GRANT ALL PRIVILEGES ON `acore\_characters`.* TO 'acore'@'127.0.0.1';
-GRANT ALL PRIVILEGES ON `acore\_world`.* TO 'acore'@'127.0.0.1';
-GRANT ALL PRIVILEGES ON `acore\_playerbots`.* TO 'acore'@'127.0.0.1';
-~~~
-
-Expect four `Query OK` responses. If a grant reports an error, resolve it before testing the login.
-
-<details>
-<summary>Resume a setup you started on this VM</summary>
-
-Use the two read-only queries above to identify what exists. If the results include an unfamiliar database or account, pause and confirm which Debian machine you’re connected to.
-
-For your own partial setup, run only the missing `CREATE` lines. If the local login already exists, keep its current password and use it for the login check. If the login is missing, run the `CREATE USER` line above.
-
-Once the four databases and the login at `127.0.0.1` exist, repeat the four grants. Continue with the login check below.
-
-</details>
-
-### Test the server’s database login
-
-At `mysql>`, enter `EXIT;` to return to the SSH terminal.
-
-Test the login the server will use. At `Enter password:`, type `acore`, or use the existing password if you previously chose a different one and press Enter. Nothing appears while you type or paste it.
-
-~~~bash
-mysql --host=127.0.0.1 --port=3306 --user=acore --password -e 'SHOW DATABASES;'
-~~~
-
-Expect the four `acore_` databases in the list. MySQL also shows system databases such as `information_schema`. Continue once the server login works.
-
-## 7. Set the server configuration
-
-The three `.conf.dist` files are templates. The server reads the matching `.conf` files. Create those working copies first, then edit one file at a time.
-
-### Create private working copies
-
-In the SSH terminal, open a shell as the service account. You’ll stay in this shell for all three edits.
-
-~~~bash
-sudo -u azerothcore -H bash
-~~~
-
-Move to the installed settings directory.
-
-~~~bash
-cd /opt/azerothcore/env/dist/etc && pwd
-~~~
-
-Once you see `/opt/azerothcore/env/dist/etc`, paste the next block together. The copies start private. Existing files keep their contents, and the final command restricts access to their owner.
-
-~~~bash
-umask 077 &&
-  cp --update=none authserver.conf.dist authserver.conf &&
-  cp --update=none worldserver.conf.dist worldserver.conf &&
-  cp --update=none modules/playerbots.conf.dist modules/playerbots.conf &&
-  chmod 600 authserver.conf worldserver.conf modules/playerbots.conf
-~~~
-
-Silence is normal. If a template is missing, stop and repeat the [installed file check](#4-build-and-install-the-programs). Otherwise, check the working copies before editing Playerbots.
-
-~~~bash
-ls -l authserver.conf worldserver.conf modules/playerbots.conf
-~~~
-
-Look for `-rw-------` and owner `azerothcore` on all three lines.
-
-The copied templates already use the login from step 6. Continue to Playerbots. If you kept a different MySQL password from an earlier setup, see [Use an existing database password](#use-an-existing-database-password) first.
-
-### Edit Playerbots for the first start
-
-~~~bash
-nano modules/playerbots.conf
-~~~
-
-Press Ctrl+F, type a setting name, then press Enter to find it. If the first match is a comment, press Alt+F for the next match. Set each value on its active line.
-
-~~~ini
-Playerbots.Enabled = 1
-Playerbots.RandomBotAutologin = 0
-Playerbots.MinRandomBots = 0
-Playerbots.MaxRandomBots = 0
-~~~
-
-This first-start profile enables the module and leaves automatic random-bot population off. You can still invite a party bot in first play. Later, reopen this file in Nano to tune the population for your machine.
-
-If a name is missing, check the matching installed `.conf.dist` file and your [recorded source revisions](#record-the-source-revisions) before adding a setting. Leave the database updater settings as installed.
-
-Press Ctrl+O, then Enter to save. Press Ctrl+X to exit Nano. At the service account’s shell prompt, return to your regular SSH login.
-
-~~~bash
-exit
-~~~
-
-Check that your prompt shows your regular Debian username again. The `wow-*` shortcuts are loaded in that account’s shell.
-
-You can pause here with the three files saved and both server programs stopped. Resume at step 8 in the SSH terminal as your regular Debian user.
-
-## 8. Start the server and check Playerbots
-
-`authserver` handles login and realm selection. `worldserver` runs the world. Open each in tmux so you can detach and return later. The commands open Bash without startup files so the console remains available if the program exits.
-
-In the SSH terminal, open the `wow-auth` console.
-
-~~~bash
-sudo -u azerothcore -H tmux new-session -s wow-auth -c /opt/azerothcore/env/dist/bin /bin/bash --noprofile --norc -i
-~~~
-
-In the `wow-auth` console, start `authserver`.
-
-~~~bash
-./authserver --config /opt/azerothcore/env/dist/etc/authserver.conf
-~~~
-
-Wait for `authserver` to connect to `acore_auth` and finish any updates. If Bash reappears, the program exited. If it stays running, press `Ctrl+B`, release it, then press `D` to detach.
-
-Back in the SSH terminal, open the `wow-world` console.
-
-~~~bash
-sudo -u azerothcore -H tmux new-session -s wow-world -c /opt/azerothcore/env/dist/bin /bin/bash --noprofile --norc -i
-~~~
-
-In the `wow-world` console, start `worldserver`.
-
-~~~bash
-./worldserver --config /opt/azerothcore/env/dist/etc/worldserver.conf
-~~~
-
-On the first start, the server fills the empty databases and loads the world. If it asks to populate a database, check that it is one of the four you created in step 6, then confirm.
-
-Look for these lines. The elapsed time will vary.
-
-~~~text
-WORLD: World Initialized In 1 Minutes 15 Seconds
-AC> PlayerbotWorldThreadProcessor initialized
-~~~
-
-The second line confirms that Playerbots started. If the console returns to Bash before you see these messages, save the first error before trying again.
-
-### Check it worked
-
-Detach with `Ctrl+B`, then `D`. The server keeps running while you check both processes from the SSH terminal.
-
-~~~bash
-wow-status
-~~~
-
-Expect `wow-auth` and `wow-world`, both processes owned by `azerothcore`, and TCP listeners on ports `3724` and `8085`. Before your first backup, the backup directory can be absent and its status can show `unknown`. If you want to see the `wow-world` console again, run `wow-world` from the SSH terminal.
-
-## If a step fails
-
-| Symptom | What to check |
-| --- | --- |
-| APT cannot find MySQL 8.4 or reports a signing error | If you installed Oracle’s setup package, run `sudo dpkg-reconfigure mysql-apt-config` and select `mysql-8.4-lts` again. For a signing error, check Oracle’s current setup package. Save the output of `sudo apt-get update --error-on=any` and `apt-cache policy mysql-server libmysqlclient-dev`. Resolve the repository error before installing packages. |
-| MySQL fails to start after the configuration edit | Run `sudo journalctl -u mysql -n 40 --no-pager` in the SSH terminal. If the first error names an unknown option, check its spelling and that it sits under `[mysqld]`. Correct the line and retry the restart. |
-| The compiler is killed | Check free disk space and available RAM. If Debian ran out of memory, retry the build with `--parallel 1` using the same build directory. |
-| The server reports `Access denied` or `Unknown database` | Repeat the TCP login check in step 6. Verify the corresponding database name and all live connection settings. Remove passwords before sharing output. |
-| The server reports missing or incompatible data files | Check the four data directories and the configured `DataDir`. Compare the data release with the core revision. |
-| A Playerbots table is missing or the module does not initialize | Check the module appeared during CMake configuration, the live module configuration exists, and database updates are enabled. Save the first SQL error and the two source revisions before attempting manual imports. |
-| tmux reports `duplicate session` | From the SSH terminal, run `sudo -u azerothcore -H tmux attach -t wow-auth` or use `wow-world` for the `wow-world` console. Start the program only if the console is at Bash. |
-| A tmux session exists but its process is missing | Attach to the session and read the console. The shell stays open when the server process exits. |
-
-### Record the source revisions
-
-In the SSH terminal, run the revision checks. Save both revisions for the test record. If compilation fails, include them with the first build error.
-
-~~~bash
-sudo -u azerothcore -H git -C /opt/azerothcore/src rev-parse HEAD
-sudo -u azerothcore -H git -C /opt/azerothcore/src/modules/mod-playerbots rev-parse HEAD
-~~~
-
-### Still stuck
-
-Save the command, the first error, the Debian and MySQL versions, and both source revisions. Remove passwords and other secrets before sharing output.
-
-## Next step
-
-Once the process, port, and console checks pass, continue to [Connect the Windows client and enter the realm](first-play.md).
-
-### Use an existing database password
-
-If your local MySQL login already uses a custom password, keep it. In step 7, while in the service account shell in the configuration directory, open each file in Nano. Replace only the fourth field in each matching database connection line with your existing password.
-
-| File | Settings |
-| --- | --- |
-| `authserver.conf` | `LoginDatabaseInfo` |
-| `worldserver.conf` | `LoginDatabaseInfo`, `WorldDatabaseInfo`, `CharacterDatabaseInfo` |
-| `modules/playerbots.conf` | `PlayerbotsDatabaseInfo` |
-
-Save and close each file, then continue with step 7.
-
-## Sources
-
-- [Oracle’s MySQL APT setup and local administrator login](https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html)
-- [MySQL database grants](https://dev.mysql.com/doc/refman/8.4/en/grant.html)
-- [authserver.conf.dist at the recorded revision](https://github.com/mod-playerbots/azerothcore-wotlk/blob/be923cbc45c3f1fab657f91d51fda999f6b81cc5/src/server/apps/authserver/authserver.conf.dist)
-- [worldserver.conf.dist at the recorded revision](https://github.com/mod-playerbots/azerothcore-wotlk/blob/be923cbc45c3f1fab657f91d51fda999f6b81cc5/src/server/apps/worldserver/worldserver.conf.dist)
-- [playerbots.conf.dist at the recorded revision](https://github.com/mod-playerbots/mod-playerbots/blob/63a27bf038a2215dc96d82b6a4b5027d4e8e9273/conf/playerbots.conf.dist)
+For APT, MySQL and build errors, see [the recovery table](configure.md#if-a-step-fails).

@@ -26,7 +26,7 @@ After editing settings in the service account shell, type `exit` once to return 
 
 ## Where did the files go?
 
-The source, build and installed programs have separate directories so you can rebuild the software while keeping your settings and game data.
+The [build chapter](wow/install.md) and [configuration chapter](wow/configure.md) follow these directories in order. The source, build and installed programs have separate directories so you can rebuild the software while keeping your settings and game data.
 
 | Location | What you’ll find there |
 | --- | --- |

@@ -2,7 +2,7 @@
 
 Your server is running. Now you will give the Windows game client its address, create a game account, and invite your first bot.
 
-Start with a compatible Wrath of the Lich King 3.3.5a client on Windows and [both server programs running on Debian](install.md#8-start-the-server-and-check-playerbots). See [network test results](../coverage.md) for same-PC and LAN play.
+Start with a compatible Wrath of the Lich King 3.3.5a client on Windows and [both server programs running on Debian](configure.md#8-start-the-server-and-check-playerbots). See [network test results](../coverage.md) for same-PC and LAN play.
 
 ## 1. Choose the address players will use
 
@@ -39,9 +39,7 @@ From your regular SSH terminal, stop both servers.
 wow-stop
 ~~~
 
-Wait for confirmation that both processes stopped. If you started the servers in the interactive shells from installation step 8, those shells stay open.
-
-Use `wow-world` and `wow-auth` one at a time and type `exit` at each stopped shell prompt. Each exit returns you to SSH. If a console no longer exists, continue.
+Wait for confirmation that both processes stopped.
 
 Open MySQL from the **SSH terminal**. If you set a MySQL root password during installation, add `-p` and enter it when prompted.
 
@@ -55,7 +53,7 @@ At the **`mysql>` prompt**, run this read-only query. Check that the fresh insta
 SELECT id, name, address, localAddress, localSubnetMask, port FROM acore_auth.realmlist;
 ~~~
 
-For VirtualBox NAT, use the following statement as written. For a bridged VM or a dedicated Debian host, replace **both** instances of `127.0.0.1` with the Debian LAN IPv4 address from step 1.
+If the two addresses already match your setup and you want to keep the name, skip the update. For VirtualBox NAT, use the following statement as written. For a bridged VM or a dedicated Debian host, replace **both** instances of `127.0.0.1` with the Debian LAN IPv4 address from step 1.
 
 You can keep the default realm name or replace `Home Realm` with a name using letters, numbers, and spaces. Setting both address fields to the same value makes both address choices point to the reachable endpoint for these single-network setups. [AzerothCore realm table](https://www.azerothcore.org/wiki/realmlist)
 
@@ -86,7 +84,7 @@ After launch, run `wow-status` and look for both processes and their listeners. 
 wow-world
 ~~~
 
-If startup fails, use the [interactive first-start steps](install.md#8-start-the-server-and-check-playerbots) to read the error. If the shortcut reports an idle first-start shell, exit that stopped shell and retry.
+If startup fails, use the [startup recovery instructions](configure.md#8-start-the-server-and-check-playerbots) to read the error.
 
 ### Create your game account
 
@@ -135,7 +133,7 @@ Once you can move your character, open the in-game chat with `Enter`. Type the f
 
 ### Check it worked
 
-Look for a message that the bot joined your party and a second portrait beside yours. The login message `The server is configured with 0 bots` is expected here. Step 7 of the installation turns off the automatic random-bot population. Adding a party member by class still works.
+Look for a message that the bot joined your party and a second portrait beside yours. Automatic random bots and invited party bots are separate. You can invite a bot by class with either setting.
 
 ## If it fails
 

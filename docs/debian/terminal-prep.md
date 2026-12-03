@@ -184,7 +184,7 @@ Detach when you want to leave the server running. Press `Ctrl+B`, release both k
 
 You can now close the SSH client and reconnect later. A Debian shutdown ends both sessions.
 
-Once the [first startup](../wow/install.md#8-start-the-server-and-check-playerbots) is complete, list the sessions from the SSH terminal after detaching.
+Once the [first startup](../wow/configure.md#8-start-the-server-and-check-playerbots) is complete, list the sessions from the SSH terminal after detaching.
 
 ~~~bash
 sudo -u azerothcore -H tmux list-sessions

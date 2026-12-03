@@ -126,7 +126,7 @@ You can stop the recovery VM after this check. Keep the last working off-host co
 | What you see | What to do |
 | --- | --- |
 | A game process is still running | Stop it through its console and repeat the process check. The archive tools leave shutdown to you. |
-| A database is missing or local MySQL access fails during backup | Check `sudo mysql` and the [four databases](install.md#6-create-the-four-databases). Resolve the missing data before making a Full backup. |
+| A database is missing or local MySQL access fails during backup | Check `sudo mysql` and the [four databases](configure.md#6-create-the-four-databases). Resolve the missing data before making a Full backup. |
 | An archive fails a checksum or dump check | Keep the failed copy for diagnosis. Check the original. Transfer again if the original passes, or choose an earlier verified backup. |
 | The safety backup fails | Read the first error and check free space and MySQL access. Resolve it before attempting replacement. |
 | An import fails after replacement starts | Keep both programs stopped. Record the database name, first error and safety backup path. Fix the cause, then use the verified safety backup to recover the pre-restore database contents. A partial import needs recovery before play. |

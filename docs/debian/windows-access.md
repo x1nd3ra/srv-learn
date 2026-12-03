@@ -29,7 +29,7 @@ In WinSCP, open `/etc` on Debian, select `hostname`, and choose **Download**. Pi
 
 ### Copy one protected configuration file
 
-After [server configuration](../wow/install.md#7-set-the-server-configuration), Debian restricts access to the server's live settings because they can contain passwords. To make a private copy of `worldserver.conf`, use the SSH terminal. This creates a temporary directory owned by your Debian login and copies the file into it with owner-only access.
+After [server configuration](../wow/configure.md#7-set-the-server-configuration), Debian restricts access to the server's live settings because they can contain passwords. To make a private copy of `worldserver.conf`, use the SSH terminal. This creates a temporary directory owned by your Debian login and copies the file into it with owner-only access.
 
 ~~~bash
 export_dir=$(mktemp -d "$HOME/acore-export.XXXXXX") &&
@@ -41,7 +41,7 @@ In WinSCP, open the Debian directory printed by the command and download the fil
 
 ## 2. Connect HeidiSQL through SSH
 
-Start here once the [database login check](../wow/install.md#6-create-the-four-databases) shows the four realm databases. HeidiSQL opens an SSH connection to Debian, then reaches MySQL from inside Debian. MySQL can keep listening on `127.0.0.1`.
+Start here once the [database login check](../wow/configure.md#6-create-the-four-databases) shows the four realm databases. HeidiSQL opens an SSH connection to Debian, then reaches MySQL from inside Debian. MySQL can keep listening on `127.0.0.1`.
 
 On Windows, open [HeidiSQL](https://www.heidisql.com/download.php). In the session manager, choose **New**, name the session `Realm databases`, and select the MariaDB/MySQL network type that includes **SSH tunnel**.
 
@@ -77,7 +77,7 @@ Use the message to identify which connection to check first.
 | WinSCP or the SSH tunnel cannot sign in | Try your saved SSH terminal connection. Copy its host, port and Debian username into the app. |
 | WinSCP can download `hostname` but gets permission denied on a server config | Use the private copy procedure above for that file. |
 | Local port `3307` is in use | Close the other session using it or choose an unused **Local port** on **SSH tunnel**. Keep **Settings** at `3306`. |
-| SSH connects but MySQL reports access denied | Check the MySQL username and password on **Settings**. Repeat the [TCP login check](../wow/install.md#6-create-the-four-databases) in the SSH terminal. |
+| SSH connects but MySQL reports access denied | Check the MySQL username and password on **Settings**. Repeat the [TCP login check](../wow/configure.md#6-create-the-four-databases) in the SSH terminal. |
 | SSH connects but MySQL refuses the connection | Check **Settings** for `127.0.0.1` and `3306`, then check [MySQL’s service and listener](../wow/install.md#keep-the-database-local-and-limit-log-growth). |
 | Saved LAN connections fail after reboot | Read Debian’s current address at its screen. Correct the router reservation and update any saved host or realm address that still uses the old IP. |
 

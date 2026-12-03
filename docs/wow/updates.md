@@ -39,7 +39,7 @@ Build and install the chosen core and module revisions together using the [build
 | Merge into the live files | Use this for routine updates. Keep the existing values, read the descriptions of new and changed options, and add what your installation needs. If you installed `wow-config-update`, review each proposal from its interactive merger. |
 | Reset from the new templates | Use this when you want to rebuild the configuration. **Warning:** This replaces live settings, including database credentials and module choices. Verify your config backup first. If you installed `wow-config-overwrite`, review the target list before confirming, then re-enter and check your values before startup. |
 
-Check the database connections, data directory, and each module you enabled. Keep configuration copies private because they can contain passwords. Use the same [startup checks](install.md#8-start-the-server-and-check-playerbots) when the new settings are ready. Startup can apply database migrations, so keep the pre-update backup until you have entered the world and checked your character.
+Check the database connections, data directory, and each module you enabled. Keep configuration copies private because they can contain passwords. Use the same [startup checks](configure.md#8-start-the-server-and-check-playerbots) when the new settings are ready. Startup can apply database migrations, so keep the pre-update backup until you have entered the world and checked your character.
 
 ### Check it worked
 
